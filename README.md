@@ -24,7 +24,14 @@ npm run sync:planet  # refresh member/blog feed data
 | `/members` | Member directory and blog feeds |
 | `/blogs` | Aggregated member posts |
 | `/tags` | Local blog tag index |
+| `/photos/group` | 合照 / 团体照 archive |
+| `/photos/activity` | 活动照 archive |
+| `/photos/single` | 个人照 archive |
 | `/gallery` | Redirects to `/` |
+
+The default colour mode is **light**. `Auto` (follow the system/device clock)
+and `Dark` are opt-in and persist only after the user explicitly selects them
+from the theme controls.
 
 Local blog content is read from `src/content/blog` (currently empty); the
 `/members` and `/blogs` pages use the mirrored feed data under
@@ -39,6 +46,7 @@ src/
     about.astro             Association page
     members.astro           Member feeds
     blogs.astro             Aggregated posts
+    photos/[category].astro Photo archive pages
     [...slug].astro         Local blog post route
   layouts/
     BaseLayout.astro        HTML shell, theme bootstrap and shared widgets
@@ -59,12 +67,15 @@ src/
     global.css              Theme tokens, base styles, watermark, shell
     motion.css              Page-load and photo-wall motion
     gallery.css             Home gallery layout
+    photo-archive.css       Per-category photo archive pages
     home-landing.css        First-load flame animation
     sakana.css              Vendored Sakana widget CSS
     callout.css             GitHub-style markdown alerts
     code-block.css          Code block presentation
   scripts/
     gallery.ts              Home gallery UI, observers and lightbox
+  utils/
+    gallery.ts              Shared photo-category manifest
   data/
     gallery.json            Home photo wall manifest
     planet/                 Synced member/blog feed data

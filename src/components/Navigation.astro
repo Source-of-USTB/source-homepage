@@ -355,13 +355,16 @@ const navIcons: Record<string, string> = {
     const themeCapsule = document.getElementById('theme-capsule');
     const themeOptions = themeCapsule?.querySelectorAll('.theme-option');
 
-    // Get saved theme or default to 'auto'
+    // Default is light. 'auto' is only valid after an explicit user choice.
     function getTheme(): string {
-      return localStorage.getItem('theme') || 'auto';
+      const saved = localStorage.getItem('theme');
+      const explicit = localStorage.getItem('theme-user') === '1';
+      if (explicit) return saved || 'light';
+      return saved === 'dark' || saved === 'light' ? saved : 'light';
     }
 
-    // Apply theme based on mode
-    function applyTheme(mode: string) {
+    // Apply theme based on mode. Persist only when the user clicks a control.
+    function applyTheme(mode: string, persist = false) {
       let effectiveTheme: string;
 
       if (mode === 'auto') {
@@ -373,7 +376,11 @@ const navIcons: Record<string, string> = {
       html.setAttribute('data-theme', mode);
       html.classList.remove('dark', 'light');
       html.classList.add(effectiveTheme);
-      localStorage.setItem('theme', mode);
+
+      if (persist) {
+        localStorage.setItem('theme', mode);
+        localStorage.setItem('theme-user', '1');
+      }
 
       // Update active state
       themeOptions?.forEach(opt => {
@@ -382,12 +389,12 @@ const navIcons: Record<string, string> = {
     }
 
     // Initialize theme
-    applyTheme(getTheme());
+    applyTheme(getTheme(), false);
 
-    // Listen for system preference changes (only when in auto mode)
+    // Listen for system preference changes (only after manually choosing Auto)
     window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
       if (getTheme() === 'auto') {
-        applyTheme('auto');
+        applyTheme('auto', false);
       }
     });
 
@@ -396,7 +403,7 @@ const navIcons: Record<string, string> = {
       option.addEventListener('click', () => {
         const theme = option.getAttribute('data-theme');
         if (theme) {
-          applyTheme(theme);
+          applyTheme(theme, true);
         }
       });
     });

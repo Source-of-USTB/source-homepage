@@ -15,14 +15,13 @@ if (!(window as any).__galleryPageScriptInitialized) {
   let galleryHeroBottom = 0;
   let galleryResizeHandler: (() => void) | null = null;
   let galleryRevealObserver: IntersectionObserver | null = null;
-  let gallerySectionObserver: IntersectionObserver | null = null;
   let lightboxOpen = false;
   let lightboxItems: { full: string; caption: string }[] = [];
   let lightboxIndex = 0;
   let lightboxLastFocus: HTMLElement | null = null;
 
   function syncThemeButtons() {
-    const mode = document.documentElement.getAttribute('data-theme') || 'auto';
+    const mode = document.documentElement.getAttribute('data-theme') || 'light';
     document.querySelectorAll<HTMLElement>('[data-gallery-theme]').forEach(button => {
       const active = button.dataset.galleryTheme === mode;
       button.classList.toggle('active', active);
@@ -37,6 +36,7 @@ if (!(window as any).__galleryPageScriptInitialized) {
     const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
     const effective = mode === 'auto' ? (prefersDark ? 'dark' : 'light') : mode;
     localStorage.setItem('theme', mode);
+    localStorage.setItem('theme-user', '1');
     document.documentElement.setAttribute('data-theme', mode);
     document.documentElement.classList.remove('dark', 'light');
     document.documentElement.classList.add(effective);
@@ -84,46 +84,48 @@ if (!(window as any).__galleryPageScriptInitialized) {
     if (galleryRevealObserver) return;
 
     const sections = document.querySelectorAll<HTMLElement>('.gallery-section');
-    const slots = document.querySelectorAll<HTMLElement>('.gallery-card-slot');
     const cards = document.querySelectorAll<HTMLElement>('.gallery-card');
 
+    // Reduced motion / missing IO: no entrance motion at all.
     if (!('IntersectionObserver' in window) ||
         window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       sections.forEach(section => section.classList.add('is-revealed'));
-      cards.forEach(card => card.classList.add('is-visible'));
+      cards.forEach(card => card.classList.add('is-visible', 'is-instant'));
       return;
     }
 
-    // .common-settings in f-g-s reveals when the block top is 200px above
-    // the viewport bottom: scrollTop > offsetTop - innerHeight + 200.
-    gallerySectionObserver = new IntersectionObserver(entries => {
+    // f-g-s reveals a block when its top is 200px above the viewport bottom.
+    // Animate only the cards that are actually visible when the row first
+    // appears; all other cards are made visible immediately, so scrolling a
+    // row to the right never introduces a second fade-in.
+    galleryRevealObserver = new IntersectionObserver(entries => {
       for (const entry of entries) {
         if (!entry.isIntersecting) continue;
-        entry.target.classList.add('is-revealed');
-        gallerySectionObserver?.unobserve(entry.target);
+        const section = entry.target as HTMLElement;
+        section.classList.add('is-revealed');
+
+        const viewportWidth = window.innerWidth;
+        const viewportHeight = window.innerHeight;
+        section.querySelectorAll<HTMLElement>('.gallery-card-slot').forEach(slot => {
+          const card = slot.querySelector<HTMLElement>('.gallery-card');
+          if (!card) return;
+          const rect = slot.getBoundingClientRect();
+          const visible = rect.right > 0 &&
+            rect.left < viewportWidth &&
+            rect.bottom > 0 &&
+            rect.top < viewportHeight;
+          card.classList.add('is-visible');
+          if (!visible) card.classList.add('is-instant');
+        });
+
+        galleryRevealObserver?.unobserve(section);
       }
     }, {
       rootMargin: '0px 0px -200px 0px',
       threshold: 0.01,
     });
 
-    // The cover wall itself is a .js--scrlevent target in f-g-s:
-    // scrollTop > offsetTop - innerHeight + 120.
-    galleryRevealObserver = new IntersectionObserver(entries => {
-      for (const entry of entries) {
-        if (!entry.isIntersecting) continue;
-        (entry.target as HTMLElement)
-          .querySelector<HTMLElement>('.gallery-card')
-          ?.classList.add('is-visible');
-        galleryRevealObserver?.unobserve(entry.target);
-      }
-    }, {
-      rootMargin: '0px 0px -120px 0px',
-      threshold: 0.01,
-    });
-
-    sections.forEach(section => gallerySectionObserver?.observe(section));
-    slots.forEach(slot => galleryRevealObserver?.observe(slot));
+    sections.forEach(section => galleryRevealObserver?.observe(section));
   }
 
   function initGalleryPage() {
@@ -240,8 +242,6 @@ if (!(window as any).__galleryPageScriptInitialized) {
     galleryHeroBottom = 0;
     galleryRevealObserver?.disconnect();
     galleryRevealObserver = null;
-    gallerySectionObserver?.disconnect();
-    gallerySectionObserver = null;
     document.body.classList.remove('gallery-nav-visible');
     document.body.style.removeProperty('--gallery-watermark-progress');
     if (lightboxOpen) closeLightbox();

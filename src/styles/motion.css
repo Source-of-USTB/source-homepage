@@ -3,6 +3,23 @@
    Timing values mirrored from the f-g-s theme.
    =================================== */
 
+/* Non-Home pages: the large background flame watermark fades in with the
+   page shell. Home keeps its scroll-controlled watermark. */
+html.js body:not(.gallery-mode) .site-watermark {
+  opacity: 0;
+}
+
+@keyframes watermark-page-reveal {
+  from { opacity: 0; }
+  to { opacity: var(--watermark-opacity); }
+}
+
+html.js body:not(.gallery-mode).page-ready .site-watermark {
+  animation:
+    watermark-flow 5s ease-in-out infinite alternate,
+    watermark-page-reveal 1.2s cubic-bezier(0.455, 0.03, 0.515, 0.955) both;
+}
+
 /* ===================================
    Page-load reveal — f-g-s timing
    Values mirrored from the f-g-s source:
@@ -176,6 +193,17 @@ html.js .gallery-section[data-reveal='slide'] .gallery-card.is-visible .gallery-
   transform: scale(1);
 }
 
+/* Cards that were off-screen when a row first appeared are shown immediately.
+   The observer reveals only the initially visible cards with motion; later
+   horizontal scrolling must not fade cards in. */
+html.js .gallery-section .gallery-card.is-instant,
+html.js .gallery-section .gallery-card.is-instant .gallery-card-media {
+  opacity: 1;
+  transform: none;
+  transition: none;
+  transition-delay: 0s;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html.js body:not(.page-ready) > main,
   html.js body:not(.page-ready) > .gallery-page,
@@ -192,6 +220,15 @@ html.js .gallery-section[data-reveal='slide'] .gallery-card.is-visible .gallery-
   html.js .gallery-section[data-reveal='slide'] .gallery-card-media {
     opacity: 1;
     transform: none;
+  }
+
+  html.js body:not(.gallery-mode) .site-watermark {
+    opacity: var(--watermark-opacity);
+    transition: none;
+  }
+
+  html.js body:not(.gallery-mode).page-ready .site-watermark {
+    animation: none;
   }
 
   html.js body.page-ready > main,

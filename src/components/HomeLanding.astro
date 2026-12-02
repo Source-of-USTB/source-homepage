@@ -101,6 +101,7 @@
 
   const releaseScroll = () => {
     document.documentElement.classList.remove('home-landing-lock');
+    document.body.classList.remove('home-landing');
     window.removeEventListener('wheel', stopScroll);
     window.removeEventListener('touchmove', stopScroll);
   };
@@ -122,7 +123,31 @@
     releaseScroll();
   };
 
+  const forceHomeTop = () => {
+    if (location.pathname !== '/') return;
+
+    try { history.scrollRestoration = 'manual'; } catch (e) {}
+
+    const html = document.documentElement;
+    const previousScrollBehavior = html.style.scrollBehavior;
+    html.style.scrollBehavior = 'auto';
+    window.scrollTo(0, 0);
+    html.scrollTop = 0;
+    document.body.scrollTop = 0;
+    html.style.scrollBehavior = previousScrollBehavior;
+
+    // Reset the scroll-driven watermark/nav state immediately. This prevents
+    // a restored scroll position from leaving a visible background flame
+    // behind the loading flame.
+    document.body.style.setProperty('--gallery-watermark-progress', '0');
+    document.body.classList.remove('gallery-nav-visible');
+    window.dispatchEvent(new Event('scroll'));
+  };
+
   const play = () => {
+    // Always enter Home at the top, including bfcache/history navigation.
+    forceHomeTop();
+
     const icon = document.querySelector<HTMLElement>(ICON_SELECTOR);
     if (!icon) return;
     if (active?.icon === icon) return;
@@ -149,7 +174,7 @@
 
     // Stretch the Home page reveal so the page becomes fully visible exactly
     // when the flame has finished travelling and fading.
-    document.body.classList.add('home-intro');
+    document.body.classList.add('home-landing', 'home-intro');
     document.documentElement.classList.add('home-landing-lock');
     window.addEventListener('wheel', stopScroll, { passive: false });
     window.addEventListener('touchmove', stopScroll, { passive: false });

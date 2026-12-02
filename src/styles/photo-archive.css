@@ -1,0 +1,127 @@
+/* ===================================
+   Individual photo archive pages
+   =================================== */
+
+.photo-archive {
+  width: 100%;
+  max-width: 1900px;
+  margin: 0 auto;
+  padding: clamp(6.5rem, 10vw, 8rem) clamp(1rem, 3.5vw, 4rem) 3rem;
+}
+
+/* Photo pages are image-first: no large Source watermark behind the grid. */
+body.photo-archive-mode .site-watermark {
+  display: none;
+}
+
+.photo-archive-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.photo-archive-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transition: color var(--transition-fast);
+}
+
+.photo-archive-back:hover {
+  color: var(--color-primary);
+}
+
+.photo-archive-kicker {
+  color: var(--text-tertiary);
+  font-size: 0.625rem;
+  letter-spacing: 0.18em;
+}
+
+.photo-archive-head {
+  padding: clamp(2rem, 5vw, 3.5rem) 0 clamp(1.5rem, 3vw, 2.5rem);
+}
+
+.photo-archive-subtitle {
+  margin-bottom: 0.5rem;
+  color: var(--text-tertiary);
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+}
+
+.photo-archive-head h1 {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: clamp(2rem, 4vw, 3rem);
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: 0.02em;
+}
+
+.photo-archive-head h1 span {
+  color: var(--color-primary);
+}
+
+.photo-archive-meta {
+  display: flex;
+  gap: 1rem;
+  margin-top: 0.9rem;
+  color: var(--text-tertiary);
+  font-size: 0.6875rem;
+  letter-spacing: 0.14em;
+}
+
+.photo-archive-grid {
+  column-count: 4;
+  column-gap: clamp(0.75rem, 1.5vw, 1.25rem);
+}
+
+.photo-archive-item {
+  break-inside: avoid;
+  margin: 0 0 clamp(0.75rem, 1.5vw, 1.25rem);
+}
+
+.photo-archive-item img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 6px;
+  background: var(--bg-secondary);
+  cursor: zoom-in;
+  transition: filter var(--transition-fast);
+}
+
+.photo-archive-item img:hover {
+  filter: brightness(0.92);
+}
+
+
+@media (min-width: 1600px) {
+  .photo-archive-grid {
+    column-count: 5;
+  }
+}
+
+@media (max-width: 1100px) {
+  .photo-archive-grid {
+    column-count: 3;
+  }
+}
+
+@media (max-width: 720px) {
+  .photo-archive-grid {
+    column-count: 2;
+  }
+}
+
+@media (max-width: 480px) {
+  .photo-archive-grid {
+    column-count: 1;
+  }
+}

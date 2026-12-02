@@ -1,0 +1,68 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Navigation from '../../components/Navigation.astro';
+import Footer from '../../components/Footer.astro';
+import { siteConfig } from '../../config';
+import { photoCategories, type PhotoCategory } from '../../utils/gallery';
+import '../../styles/photo-archive.css';
+
+export function getStaticPaths() {
+  return photoCategories.map(category => ({
+    params: { category: category.id },
+    props: { category },
+  }));
+}
+
+interface Props {
+  category: PhotoCategory;
+}
+
+const { category } = Astro.props;
+const count = category.images.length;
+---
+
+<BaseLayout
+  title={`${category.label} - ${siteConfig.title}`}
+  description={category.description}
+  bodyClass="photo-archive-mode"
+>
+  <Navigation />
+
+  <main class="photo-archive">
+    <div class="photo-archive-top">
+      <a href="/" class="photo-archive-back">
+        <span aria-hidden="true">←</span>
+        Home
+      </a>
+      <span class="photo-archive-kicker">PHOTO ARCHIVE</span>
+    </div>
+
+    <header class="photo-archive-head">
+      <p class="photo-archive-subtitle">{category.subtitle}</p>
+      <h1><span aria-hidden="true">#</span>{category.label}</h1>
+      <p class="photo-archive-meta">
+        <span>{category.en}</span>
+        <span>{String(count).padStart(2, '0')} PHOTOS</span>
+      </p>
+    </header>
+
+    <div class="photo-archive-grid" data-photo-lightbox>
+      {category.images.map((image, index) => (
+        <figure class="photo-archive-item">
+          <img
+            src={image.src}
+            data-full={image.full}
+            data-caption={image.caption}
+            alt={image.caption}
+            width={image.width}
+            height={image.height}
+            loading={index < 4 ? 'eager' : 'lazy'}
+            decoding="async"
+          />
+        </figure>
+      ))}
+    </div>
+  </main>
+
+  <Footer />
+</BaseLayout>

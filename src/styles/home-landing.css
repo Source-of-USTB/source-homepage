@@ -14,6 +14,12 @@ html.home-landing-lock body {
   overscroll-behavior: none;
 }
 
+/* Never show both flames at once, even if the browser restored a scroll
+   position before Home could be forced back to the top. */
+body.home-landing .site-watermark {
+  opacity: 0 !important;
+}
+
 /* Flame icon */
 
 .home-landing-icon {

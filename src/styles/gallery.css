@@ -266,6 +266,31 @@
   white-space: nowrap;
 }
 
+.gallery-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.15rem 0;
+  border-bottom: 1px solid transparent;
+  color: var(--text-secondary);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  line-height: 1;
+  text-transform: uppercase;
+  transition: color var(--transition-fast), border-color var(--transition-fast);
+}
+
+.gallery-more:hover,
+.gallery-more:focus-visible {
+  color: var(--color-primary);
+  border-color: var(--color-primary);
+}
+
+.gallery-more svg {
+  flex: none;
+}
+
 .gallery-scroll-controls {
   display: flex;
   gap: 0.4rem;

@@ -102,6 +102,7 @@
     transition: transform var(--transition-normal);
   }
 
+
   .lightbox-overlay.active .lightbox-image {
     transform: scale(1);
   }
@@ -125,18 +126,30 @@
     let images: HTMLImageElement[] = [];
     let currentIndex = 0;
 
-    // Collect all images in post content
+    // Collect images from local posts and photo-archive grids.
     function collectImages() {
-      const postContent = document.querySelector('.post-content');
-      if (!postContent) return;
-      images = Array.from(postContent.querySelectorAll('img'));
+      images = Array.from(document.querySelectorAll<HTMLImageElement>(
+        '.post-content img, [data-photo-lightbox] img',
+      ));
+    }
+
+    function photoSrc(img: HTMLImageElement) {
+      return img.dataset.full || img.src;
+    }
+
+    function photoCaption(img: HTMLImageElement) {
+      return img.dataset.caption || img.alt;
+    }
+
+    function showImage(img: HTMLImageElement) {
+      (image as HTMLImageElement).src = photoSrc(img);
+      (image as HTMLImageElement).alt = photoCaption(img);
     }
 
     // Open lightbox with specific image
     function openLightbox(img: HTMLImageElement, index: number) {
       currentIndex = index;
-      (image as HTMLImageElement).src = img.src;
-      (image as HTMLImageElement).alt = img.alt;
+      showImage(img);
       overlay?.classList.add('active');
       document.body.style.overflow = 'hidden';
 

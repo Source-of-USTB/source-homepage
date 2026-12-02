@@ -24,7 +24,7 @@ const {
   bodyClass
 } = Astro.props;
 
-const showCompanion = bodyClass !== 'gallery-mode';
+const showCompanion = bodyClass !== 'gallery-mode' && bodyClass !== 'photo-archive-mode';
 ---
 
 <!DOCTYPE html>
@@ -44,13 +44,36 @@ const showCompanion = bodyClass !== 'gallery-mode';
     {bodyClass === 'gallery-mode' && (
       <link rel="preload" as="image" href="/images/brand/SourceLogoString_v3.svg" type="image/svg+xml" />
     )}
+    {bodyClass === 'gallery-mode' && (
+      <script is:inline>
+        (function () {
+          try { history.scrollRestoration = 'manual'; } catch (e) {}
+          try { window.scrollTo(0, 0); } catch (e) {}
+          window.addEventListener('pageshow', function (event) {
+            if (event.persisted && location.pathname === '/') {
+              try { window.scrollTo(0, 0); } catch (e) {}
+            }
+          });
+        })();
+      </script>
+    )}
 
     <ClientRouter />
 
     {/* Theme detection script - runs before paint to prevent flash */}
     <script is:inline>
       (function() {
-        const saved = localStorage.getItem('theme') || 'auto';
+        // Default is always light. Auto (follow system/clock) is opt-in:
+        // theme-user is only written when someone clicks a theme control.
+        const resolveTheme = () => {
+          const saved = localStorage.getItem('theme');
+          const explicit = localStorage.getItem('theme-user') === '1';
+          if (explicit) return saved || 'light';
+          // Preserve explicit light/dark choices made before the marker existed.
+          return saved === 'dark' || saved === 'light' ? saved : 'light';
+        };
+
+        const saved = resolveTheme();
         const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
         const effectiveTheme = saved === 'auto' ? (prefersDark ? 'dark' : 'light') : saved;
         document.documentElement.setAttribute('data-theme', saved);
@@ -61,7 +84,12 @@ const showCompanion = bodyClass !== 'gallery-mode';
       // This prevents the light default from flashing during page transitions.
       document.addEventListener('astro:before-swap', (event) => {
         if (!event.newDocument) return;
-        const saved = localStorage.getItem('theme') || 'auto';
+        const saved = (() => {
+          const previous = localStorage.getItem('theme');
+          const explicit = localStorage.getItem('theme-user') === '1';
+          if (explicit) return previous || 'light';
+          return previous === 'dark' || previous === 'light' ? previous : 'light';
+        })();
         const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
         const effectiveTheme = saved === 'auto' ? (prefersDark ? 'dark' : 'light') : saved;
         const newRoot = event.newDocument.documentElement;
@@ -84,7 +112,12 @@ const showCompanion = bodyClass !== 'gallery-mode';
 
       // Re-apply theme after View Transitions swap (before page is visible)
       document.addEventListener('astro:after-swap', () => {
-        const saved = localStorage.getItem('theme') || 'auto';
+        const saved = (() => {
+          const previous = localStorage.getItem('theme');
+          const explicit = localStorage.getItem('theme-user') === '1';
+          if (explicit) return previous || 'light';
+          return previous === 'dark' || previous === 'light' ? previous : 'light';
+        })();
         const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
         const effectiveTheme = saved === 'auto' ? (prefersDark ? 'dark' : 'light') : saved;
         document.documentElement.setAttribute('data-theme', saved);
