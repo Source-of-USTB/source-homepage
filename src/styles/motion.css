@@ -1,0 +1,215 @@
+/* ===================================
+   Page-load and photo-wall motion
+   Timing values mirrored from the f-g-s theme.
+   =================================== */
+
+/* ===================================
+   Page-load reveal — f-g-s timing
+   Values mirrored from the f-g-s source:
+     #Main opacity 1.2s ease-in-out
+     header/nav .8s cubic-bezier(.455,.03,.515,.955), starting after .5s
+     FV 2s cubic-bezier(.455,.03,.515,.955), starting after .5s
+     page title 1.2s cubic-bezier(.77,0,.175,1), scaleX(120%) -> 100%
+   Only opacity/transform are animated; the incoming page is hidden before
+   the View Transition swap so there is no flash of un-revealed content.
+   =================================== */
+
+html.js body:not(.page-ready) > main,
+html.js body:not(.page-ready) > .gallery-page,
+html.js body:not(.page-ready) > footer,
+html.js body:not(.page-ready) .sakana-widget,
+html.js body:not(.page-ready) > main h1 {
+  opacity: 0;
+}
+
+html.js body:not(.page-ready) > main h1 {
+  transform: scaleX(1.2);
+  transform-origin: left center;
+}
+
+@keyframes page-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+html.js body.page-ready > main,
+html.js body.page-ready > .gallery-page,
+html.js body.page-ready > footer,
+html.js body.page-ready .sakana-widget {
+  animation: page-fade-in 1.2s ease-in-out both;
+}
+
+@keyframes page-title-in {
+  from {
+    opacity: 0;
+    transform: scaleX(1.2);
+  }
+  to {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+}
+
+html.js body.page-ready > main h1 {
+  animation: page-title-in 1.2s cubic-bezier(0.77, 0, 0.175, 1) 0.5s both;
+  transform-origin: left center;
+}
+
+html.js body:not(.page-ready) .capsule-nav .nav-inner {
+  opacity: 0;
+}
+
+@keyframes page-nav-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+html.js body.page-ready .capsule-nav .nav-inner {
+  animation: page-nav-in 0.8s cubic-bezier(0.455, 0.03, 0.515, 0.955) 0.5s both;
+}
+
+
+/* ===================================
+   Gallery: first view + photo wall
+   Photo-wall timing mirrors #TopSolo in f-g-s:
+     cover rise 2.2s cubic-bezier(.86,0,.07,1)
+     delays 0s, .1s, .2s, .3s, .4s, .5s
+     inner image scale 1.5 -> 1
+   The expensive contrast/brightness filters are intentionally not copied.
+   =================================== */
+
+html.js body:not(.page-ready) .gallery-hero-media,
+html.js body:not(.page-ready) .gallery-sidebar {
+  opacity: 0;
+}
+
+@keyframes gallery-hero-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+html.js body.page-ready .gallery-hero-media,
+html.js body.page-ready .gallery-sidebar {
+  animation: gallery-hero-in 2s cubic-bezier(0.455, 0.03, 0.515, 0.955) 0.5s both;
+}
+
+/* On the first Home load the flame gets 2.8s; the page shell, hero and
+   sidebar finish exactly as the flame is removed. */
+html.js body.home-intro.page-ready > .gallery-page {
+  animation-duration: 2.8s;
+}
+
+html.js body.home-intro.page-ready .gallery-hero-media,
+html.js body.home-intro.page-ready .gallery-sidebar {
+  animation-duration: 2.3s;
+}
+
+html.js .gallery-section-head {
+  opacity: 0;
+}
+
+html.js .gallery-section.is-revealed .gallery-section-head {
+  animation: page-fade-in 1.2s cubic-bezier(0.77, 0, 0.175, 1) both;
+}
+
+html.js .gallery-card {
+  opacity: 0;
+  transform: translate3d(0, 105%, 0);
+  transition:
+    opacity 2.2s cubic-bezier(0.86, 0, 0.07, 1),
+    transform 2.2s cubic-bezier(0.86, 0, 0.07, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+html.js .gallery-card-media {
+  display: block;
+  height: 100%;
+  transform: scale(1);
+  transform-origin: center center;
+  transition: transform 2.2s cubic-bezier(0.86, 0, 0.07, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+@media (min-width: 769px) {
+  html.js .gallery-card {
+    transform: translate3d(0, 110%, 0);
+  }
+
+  html.js .gallery-card-media {
+    transform: scale(1.5);
+  }
+}
+
+html.js .gallery-card.is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+html.js .gallery-card.is-visible .gallery-card-media {
+  transform: scale(1);
+}
+
+/* f-g-s #TopSong / #TopBgm: the first two homepage rows slide in from the
+   left (-500% -> 0) with a 2.2s cubic-bezier(.455,.03,.515,.955), no stagger.
+   The third row keeps the #TopSolo rise + 0.1s stagger above. */
+html.js .gallery-section[data-reveal='slide'] .gallery-card {
+  opacity: 0;
+  transform: translate3d(-500%, 0, 0);
+  transition:
+    opacity 2.2s cubic-bezier(0.455, 0.03, 0.515, 0.955),
+    transform 2.2s cubic-bezier(0.455, 0.03, 0.515, 0.955);
+  transition-delay: 0s;
+}
+
+html.js .gallery-section[data-reveal='slide'] .gallery-card.is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+html.js .gallery-section[data-reveal='slide'] .gallery-card-media {
+  transform: scale(1.5);
+  transition: transform 2.2s cubic-bezier(0.455, 0.03, 0.515, 0.955);
+  transition-delay: 0s;
+}
+
+html.js .gallery-section[data-reveal='slide'] .gallery-card.is-visible .gallery-card-media {
+  transform: scale(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.js body:not(.page-ready) > main,
+  html.js body:not(.page-ready) > .gallery-page,
+  html.js body:not(.page-ready) > footer,
+  html.js body:not(.page-ready) .sakana-widget,
+  html.js body:not(.page-ready) > main h1,
+  html.js body:not(.page-ready) .capsule-nav .nav-inner,
+  html.js body:not(.page-ready) .gallery-hero-media,
+  html.js body:not(.page-ready) .gallery-sidebar,
+  html.js .gallery-section-head,
+  html.js .gallery-card,
+  html.js .gallery-card-media,
+  html.js .gallery-section[data-reveal='slide'] .gallery-card,
+  html.js .gallery-section[data-reveal='slide'] .gallery-card-media {
+    opacity: 1;
+    transform: none;
+  }
+
+  html.js body.page-ready > main,
+  html.js body.page-ready > .gallery-page,
+  html.js body.page-ready > footer,
+  html.js body.page-ready .sakana-widget,
+  html.js body.page-ready > main h1,
+  html.js body.page-ready .capsule-nav .nav-inner,
+  html.js body.page-ready .gallery-hero-media,
+  html.js body.page-ready .gallery-sidebar,
+  html.js .gallery-section.is-revealed .gallery-section-head {
+    animation: none;
+  }
+
+  html.js .gallery-card,
+  html.js .gallery-card-media,
+  html.js .gallery-section[data-reveal='slide'] .gallery-card,
+  html.js .gallery-section[data-reveal='slide'] .gallery-card-media {
+    transition: none;
+  }
+}

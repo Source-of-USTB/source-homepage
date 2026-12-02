@@ -1,0 +1,113 @@
+---
+/**
+ * Sakana companion.
+ *
+ * The widget itself is the original Sakana implementation vendored from
+ * https://github.com/itorr/sakana (ISC), except that its embedded takina
+ * artwork is replaced by the supplied SourceChara asset.
+ *
+ * The init call below is intentionally identical to the demo:
+ *   Sakana.init({ el: '.takina', character: 'takina', inertia: 0.001, decay: 1 })
+ */
+---
+
+<div class="sakana-widget" data-sakana-widget aria-hidden="true">
+  <div class="sakana-stage">
+    <div class="takina"></div>
+  </div>
+</div>
+
+
+
+<script>
+  const sakanaApi = (() => {
+    let instance: any = null;
+    let initializing = false;
+    let libraryPromise: Promise<void> | null = null;
+
+    const loadLibrary = () => {
+      if ((window as any).Sakana) return Promise.resolve();
+      if (libraryPromise) return libraryPromise;
+
+      libraryPromise = new Promise<void>((resolve, reject) => {
+        const existing = document.querySelector<HTMLScriptElement>('script[data-sakana-lib]');
+        const script = existing || document.createElement('script');
+
+        if (!existing) {
+          script.src = '/vendor/sakana.min.js';
+          script.async = true;
+          script.dataset.sakanaLib = '';
+          document.head.appendChild(script);
+        }
+
+        const onLoad = () => {
+          if ((window as any).Sakana) resolve();
+          else reject(new Error('Sakana global was not created'));
+        };
+
+        if ((window as any).Sakana) {
+          resolve();
+          return;
+        }
+
+        script.addEventListener('load', onLoad, { once: true });
+        script.addEventListener('error', () => reject(new Error('Sakana failed to load')), { once: true });
+      }).catch(() => {
+        libraryPromise = null;
+      });
+
+      return libraryPromise;
+    };
+
+    const init = async () => {
+      if (initializing) return;
+
+      const root = document.querySelector<HTMLElement>('[data-sakana-widget]');
+      if (!root) return;
+
+      const target = root.querySelector<HTMLElement>('.takina');
+      if (!target || target.classList.contains('sakana-box')) return;
+
+      if (!(window as any).Sakana) {
+        initializing = true;
+        try {
+          await loadLibrary();
+        } finally {
+          initializing = false;
+        }
+      }
+
+      if (!document.contains(target)) return;
+      if (!(window as any).Sakana) return;
+      if (target.classList.contains('sakana-box')) return;
+
+      instance = (window as any).Sakana.init({
+        el: '.takina',
+        character: 'takina',
+        inertia: 0.001,
+        decay: 1,
+      });
+    };
+
+    const destroy = () => {
+      if (instance) {
+        try {
+          instance.destroy();
+        } catch {
+          /* ignore */
+        }
+        instance = null;
+      }
+    };
+
+    return { init, destroy };
+  })();
+
+  if (!(window as any).__sakanaDemoWidget) {
+    (window as any).__sakanaDemoWidget = sakanaApi;
+    document.addEventListener('astro:page-load', sakanaApi.init);
+    document.addEventListener('astro:before-swap', sakanaApi.destroy);
+  }
+
+  (window as any).__sakanaDemoWidget.init();
+</script>

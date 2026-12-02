@@ -1,0 +1,44 @@
+/* ===================================
+   Vendored Sakana companion
+   Source: https://github.com/itorr/sakana (ISC)
+   The vendor rules are kept minified; the demo artwork is replaced by the
+   supplied SourceChara asset below.
+   =================================== */
+
+.sakana-box{width:500px;height:800px;position:relative;transform-origin:50% 100%;pointer-events:none}.sakana-box canvas{position:absolute;left:0;right:0;bottom:0;pointer-events:none}.sakana-box .sakana-character{width:300px;height:300px;position:absolute;left:0;right:0;margin:0 auto;bottom:260px;cursor:pointer;pointer-events:auto;transform-origin:50% 400px;background:no-repeat 50% 50%;background-size:cover}.sakana-box .sakana-bed{width:160px;height:20px;position:absolute;left:0;right:0;margin:0 auto;bottom:0;background:rgba(255,255,255,.5) no-repeat 50% 50%;border-radius:2px;cursor:pointer;background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGQAAABkAgMAAAANjH3HAAAACVBMVEUAAAAAAAAAAACDY+nAAAAAAnRSTlMAM8lDrC4AAAE2SURBVEjH7dVBjsMwCAVQiyUnGXG0OQXqsqdgif4pJ8YkTh1bnWqkWVRlkVR+BiHiJuUT7x3sKxGsBNBXhQBbiazF58LglXgTnwmi6EToqfBc2IvoKAWat/8Qu0g2JUYoV7EXhf4iD48JiFGKDkIAvA15EMEWmuXFuxAQSbuI9ZSIFEYXAMaAQpvAejGtC9aEugg8Mh1AxbieD7pAANi5HFqTnNLL0X4P0VYk92rKfZP4oSVlb/7uuWVvzZ/LDYPYSmD5nznG4ycR2FwI8BAbhQFUER9F4pGm9JbkkDqOQeAEY+QIu3gtGFJibt+7bCvQIiaeU4YeoiHYhB+EmtxgOZiTWJV7LHyl9ENVL8fO89l1AvwqjAi7SmmiF8kkn761o9hUOFOuUsh+9Q2w14WXQlo+8Z7xAxPfAJiIc7LIAAAAAElFTkSuQmCC);background-size:20px 20px;box-shadow:0 0 0 2px rgba(0,0,0,.05)}.sakana-box[data-can-switch-character=true] .sakana-bed{pointer-events:auto}
+
+.sakana-widget .sakana-box .sakana-character[data-character='takina'] {
+  background-image: url('/images/live2d/source-chara.webp') !important;
+  background-size: contain !important;
+}
+
+/* Companion wrapper and stage scaling (site integration) */
+
+.sakana-widget {
+  position: fixed;
+  right: clamp(1rem, 2vw, 2.5rem);
+  bottom: clamp(2rem, 6vh, 4rem);
+  z-index: 800;
+  width: 300px;
+  height: 480px;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+}
+
+.sakana-stage {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 500px;
+  height: 800px;
+  transform: scale(0.6);
+  transform-origin: 100% 100%;
+  pointer-events: none;
+}
+
+@media (max-width: 1200px) {
+  .sakana-widget {
+    display: none;
+  }
+}

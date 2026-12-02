@@ -31,6 +31,9 @@ export default defineConfig({
     enabled: false,
   },
   integrations: [mdx()],
+  redirects: {
+    '/gallery': '/',
+  },
   markdown: {
     remarkPlugins: [remarkAlert],
     shikiConfig: {

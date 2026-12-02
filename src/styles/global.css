@@ -3,6 +3,9 @@
    =================================== */
 
 @import './code-block.css';
+@import './motion.css';
+@import './sakana.css';
+@import './home-landing.css';
 
 /* CSS Variables — Light Mode (default) */
 :root {
@@ -212,6 +215,16 @@ body.gallery-mode .site-watermark {
   /* JS updates --gallery-watermark-progress from 0 to 1 as the hero
      scrolls out, so the fade follows the scroll instead of snapping. */
   opacity: calc(var(--watermark-opacity) * var(--gallery-watermark-progress, 0));
+}
+
+/* Keep regular page content in a lower stacking context than the
+   companion (z-index: 800), so article text/cards cannot cover it.
+   Fixed UI such as the nav (1000), BackToTop (900), ReadingProgress
+   (1100), Lightbox and PaletteTheme remain above it. */
+body > main,
+body > .gallery-page {
+  position: relative;
+  z-index: 1;
 }
 
 /* ===================================
@@ -429,3 +442,5 @@ tbody tr:hover {
     transition: none;
   }
 }
+
+

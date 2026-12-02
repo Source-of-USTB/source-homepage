@@ -3,327 +3,232 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import Navigation from '../components/Navigation.astro';
 import Footer from '../components/Footer.astro';
 import { siteConfig } from '../config';
-import Departments from '../markdown/departments.md';
+import gallery from '../data/gallery.json';
+import '../styles/gallery.css';
+
+const sections = [
+  { id: 'group', label: '合照', en: 'GROUP', images: gallery.group.images },
+  { id: 'activity', label: '活动照', en: 'ACTIVITY', images: gallery.activity.images },
+  { id: 'single', label: '个人照', en: 'PORTRAIT', images: gallery.single.images },
+];
 
 const socialLinks = [
-  {
-    label: 'Bilibili',
-    href: 'https://space.bilibili.com/3632313615256374',
-    icon: 'bilibili',
-  },
-  {
-    label: '微信公众号',
-    href: 'https://mp.weixin.qq.com/s/JEQ_mOdutMnV17chkp6JZQ',
-    icon: 'wechat',
-  },
-  {
-    label: 'QQ 群',
-    href: 'https://qm.qq.com/q/bhJtg9qyCA',
-    icon: 'qq',
-  },
+  { label: 'Bilibili', href: 'https://space.bilibili.com/3632313615256374', icon: 'bilibili' },
+  { label: '微信公众号', href: 'https://mp.weixin.qq.com/s/JEQ_mOdutMnV17chkp6JZQ', icon: 'wechat' },
+  { label: 'QQ 群', href: 'https://qm.qq.com/q/bhJtg9qyCA', icon: 'qq' },
 ];
 ---
 
-<BaseLayout title={siteConfig.title}>
+<BaseLayout
+  title={'Home - ' + siteConfig.title}
+  description="索思科技协会的合照、活动照与个人影像记录。"
+  bodyClass="gallery-mode"
+>
   <Navigation />
 
-  <main class="container home">
-    <section class="hero">
-      <h1>{siteConfig.title}</h1>
-      <p class="hero-slogan">全心求索，同道而思</p>
-      <p class="hero-intro">
-        索思科技协会成立于1991年，历经三十余载沉淀，已成长为北科历史最悠久、影响力最为深远的学术科技类社团之一。
-      </p>
+  <div class="gallery-page">
+    <h1 class="gallery-sr-title">Home</h1>
+    <div class="gallery-topline" aria-hidden="true"></div>
 
-      <div class="hero-social" aria-label="社交媒体">
-        {socialLinks.map(link => (
-          <a class="hero-social-link" href={link.href} target="_blank" rel="noopener noreferrer" aria-label={link.label}>
-            <svg class="hero-social-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              {link.icon === 'bilibili' && (
-                <>
-                  <rect x="2" y="7" width="20" height="15" rx="2" ry="2" />
-                  <polyline points="17 2 12 7 7 2" />
-                </>
-              )}
-              {link.icon === 'wechat' && (
-                <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
-              )}
-              {link.icon === 'qq' && (
-                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-              )}
-            </svg>
-            <span>{link.label}</span>
+    <header class="gallery-hero">
+      <aside class="gallery-sidebar" aria-label="Home 导航与控制">
+        <div class="gallery-sidebar-top">
+          <a class="gallery-brand" href="/" aria-label={`${siteConfig.title} 首页`}>
+            <img src="/logo.png" alt="" width="32" height="32" />
+            <span>{siteConfig.title}</span>
           </a>
-        ))}
-      </div>
-    </section>
+          <p class="gallery-kicker">PHOTO ARCHIVE</p>
+          <p class="gallery-tagline">全心求索，同道而思</p>
+        </div>
 
-    <section class="about" aria-labelledby="about-heading">
-      <h2 class="section-heading" id="about-heading">社团简介</h2>
+        <nav class="gallery-nav" aria-label="主导航">
+          {siteConfig.nav.map((link, index) => (
+            <a
+              class:list={['gallery-nav-link', { active: link.href === '/' }]}
+              href={link.href}
+              aria-current={link.href === '/' ? 'page' : undefined}
+            >
+              {link.title}
+            </a>
+          ))}
+        </nav>
 
-      <figure class="about-photo">
+        <div class="gallery-sidebar-bottom">
+          <div class="gallery-control-row">
+            <span class="gallery-label">MODE</span>
+            <div class="gallery-theme" role="group" aria-label="颜色模式">
+              <button class="gallery-theme-option" type="button" data-gallery-theme="auto" title="跟随系统" aria-label="跟随系统">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+                  <line x1="8" y1="21" x2="16" y2="21"></line>
+                  <line x1="12" y1="17" x2="12" y2="21"></line>
+                </svg>
+              </button>
+              <button class="gallery-theme-option" type="button" data-gallery-theme="light" title="浅色模式" aria-label="浅色模式">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <circle cx="12" cy="12" r="5"></circle>
+                  <line x1="12" y1="1" x2="12" y2="3"></line>
+                  <line x1="12" y1="21" x2="12" y2="23"></line>
+                  <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                  <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                  <line x1="1" y1="12" x2="3" y2="12"></line>
+                  <line x1="21" y1="12" x2="23" y2="12"></line>
+                  <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                  <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                </svg>
+              </button>
+              <button class="gallery-theme-option" type="button" data-gallery-theme="dark" title="深色模式" aria-label="深色模式">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <button class="gallery-palette-btn" type="button" data-palette-open aria-haspopup="dialog" aria-controls="palette-modal">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 22a10 10 0 1 1 10-10c0 2.2-1.8 4-4 4h-2.2a2 2 0 0 0-1.6 3.2c.5.6.8 1.4.8 2.3 0 1.4-1.3 2.5-3 2.5z"></path>
+              <circle cx="7.5" cy="10.5" r="1"></circle>
+              <circle cx="10.5" cy="7" r="1"></circle>
+              <circle cx="14.5" cy="7" r="1"></circle>
+              <circle cx="17" cy="10" r="1"></circle>
+            </svg>
+            <span>词语换色</span>
+          </button>
+
+          <div class="gallery-socials" aria-label="社交媒体">
+            {socialLinks.map(link => (
+              <a href={link.href} target="_blank" rel="noopener noreferrer" aria-label={link.label} title={link.label}>
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  {link.icon === 'bilibili' && <path d="M17.813 4.653h.854c1.51.054 2.769.578 3.773 1.574 1.004.995 1.524 2.249 1.56 3.76v7.36c-.036 1.51-.556 2.769-1.56 3.773s-2.262 1.524-3.773 1.56H5.333c-1.51-.036-2.769-.556-3.773-1.56S.036 18.858 0 17.347v-7.36c.036-1.511.556-2.765 1.56-3.76 1.004-.996 2.262-1.52 3.773-1.574h.774l-1.174-1.12a1.234 1.234 0 0 1-.373-.906c0-.356.124-.658.373-.907l.027-.027c.267-.249.573-.373.92-.373.347 0 .653.124.92.373L9.653 4.44c.071.071.134.142.187.213h4.267a.836.836 0 0 1 .16-.213l2.853-2.747c.267-.249.573-.373.92-.373.347 0 .662.151.929.4.267.249.391.551.391.907 0 .355-.124.657-.373.906zM5.333 7.24c-.746.018-1.373.276-1.88.773-.506.498-.769 1.13-.786 1.894v7.52c.017.764.28 1.395.786 1.893.507.498 1.134.756 1.88.773h13.334c.746-.017 1.373-.275 1.88-.773.506-.498.769-1.129.786-1.893v-7.52c-.017-.765-.28-1.396-.786-1.894-.507-.497-1.134-.755-1.88-.773zM8 11.107c.373 0 .684.124.933.373.25.249.383.569.4.96v1.173c-.017.391-.15.711-.4.96-.249.25-.56.374-.933.374s-.684-.125-.933-.374c-.25-.249-.383-.569-.4-.96V12.44c0-.373.129-.689.386-.947.258-.257.574-.386.947-.386zm8 0c.373 0 .684.124.933.373.25.249.383.569.4.96v1.173c-.017.391-.15.711-.4.96-.249.25-.56.374-.933.374s-.684-.125-.933-.374c-.25-.249-.383-.569-.4-.96V12.44c.017-.391.15-.711.4-.96.249-.249.56-.373.933-.373Z"></path>}
+                  {link.icon === 'wechat' && <path d="M8.691 2.188C3.891 2.188 0 5.476 0 9.53c0 2.212 1.17 4.203 3.002 5.55a.59.59 0 0 1 .213.665l-.39 1.48c-.019.07-.048.141-.048.213 0 .163.13.295.29.295a.326.326 0 0 0 .167-.054l1.903-1.114a.864.864 0 0 1 .717-.098 10.16 10.16 0 0 0 2.837.403c.276 0 .543-.027.811-.05-.857-2.578.157-4.972 1.932-6.446 1.703-1.415 3.882-1.98 5.853-1.838-.576-3.583-4.196-6.348-8.596-6.348zM5.785 5.991c.642 0 1.162.529 1.162 1.18a1.17 1.17 0 0 1-1.162 1.178A1.17 1.17 0 0 1 4.623 7.17c0-.651.52-1.18 1.162-1.18zm5.813 0c.642 0 1.162.529 1.162 1.18a1.17 1.17 0 0 1-1.162 1.178 1.17 1.17 0 0 1-1.162-1.178c0-.651.52-1.18 1.162-1.18zm5.34 2.867c-1.797-.052-3.746.512-5.28 1.786-1.72 1.428-2.687 3.72-1.78 6.22.942 2.453 3.666 4.229 6.884 4.229.826 0 1.622-.12 2.361-.336a.722.722 0 0 1 .598.082l1.584.926a.272.272 0 0 0 .14.047c.134 0 .24-.111.24-.247 0-.06-.023-.12-.038-.177l-.327-1.233a.582.582 0 0 1-.023-.156.49.49 0 0 1 .201-.398C23.024 18.48 24 16.82 24 14.98c0-3.21-2.931-5.837-6.656-6.088V8.89c-.135-.01-.27-.027-.407-.03zm-2.53 3.274c.535 0 .969.44.969.982a.976.976 0 0 1-.969.983.976.976 0 0 1-.969-.983c0-.542.434-.982.97-.982zm4.844 0c.535 0 .969.44.969.982a.976.976 0 0 1-.969.983.976.976 0 0 1-.969-.983c0-.542.434-.982.969-.982z"></path>}
+                  {link.icon === 'qq' && <path d="M21.395 15.035a40 40 0 0 0-.803-2.264l-1.079-2.695c.001-.032.014-.562.014-.836C19.526 4.632 17.351 0 12 0S4.474 4.632 4.474 9.241c0 .274.013.804.014.836l-1.08 2.695a39 39 0 0 0-.802 2.264c-1.021 3.283-.69 4.643-.438 4.673.54.065 2.103-2.472 2.103-2.472 0 1.469.756 3.387 2.394 4.771-.612.188-1.363.479-1.845.835-.434.32-.379.646-.301.778.343.578 5.883.369 7.482.189 1.6.18 7.14.389 7.483-.189.078-.132.132-.458-.301-.778-.483-.356-1.233-.646-1.846-.836 1.637-1.384 2.393-3.302 2.393-4.771 0 0 1.563 2.537 2.103 2.472.251-.03.581-1.39-.438-4.673"></path>}
+                </svg>
+              </a>
+            ))}
+          </div>
+        </div>
+      </aside>
+
+      <figure class="gallery-hero-media">
         <img
-          src="/images/club/group-photo.jpg"
-          alt="2025年秋北京科技大学索思科技协会合影留念"
-          width="1080"
-          height="608"
-          loading="lazy"
-          decoding="async"
+          src={gallery.hero.src}
+          alt="索思科技协会主题视觉图"
+          width={gallery.hero.width}
+          height={gallery.hero.height}
+          fetchpriority="high"
         />
       </figure>
+    </header>
 
-      <div class="about-copy">
-        <p>
-          协会下设办公室、学术部、宣传部、技术部四大职能部门，并搭建功能型团支部与竞赛团队联盟；汇聚百余名跨年级、跨学院的科创爱好者，致力于打通课堂理论与科技实践之间的壁垒。
-        </p>
-      </div>
+    <main class="gallery-content">
+      {sections.map((section, sectionIndex) => (
+        <section
+          class="gallery-section"
+          id={`gallery-${section.id}`}
+          data-reveal={sectionIndex < 2 ? 'slide' : 'rise'}
+          aria-labelledby={`gallery-${section.id}-title`}
+        >
+          <header class="gallery-section-head">
+            <h2 class="gallery-section-title" id={`gallery-${section.id}-title`}>
+              <span class="gallery-hash" aria-hidden="true">#</span>{section.label}
+            </h2>
+            <div class="gallery-section-meta">
+              <span class="gallery-section-count">{section.en} / {String(section.images.length).padStart(2, '0')}</span>
+              <div class="gallery-scroll-controls">
+                <button class="gallery-scroll-btn" type="button" data-gallery-scroll="-1" aria-label={`向左浏览${section.label}`}>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                    <polyline points="15 18 9 12 15 6"></polyline>
+                  </svg>
+                </button>
+                <button class="gallery-scroll-btn" type="button" data-gallery-scroll="1" aria-label={`向右浏览${section.label}`}>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                    <polyline points="9 18 15 12 9 6"></polyline>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </header>
 
-      <figure class="about-chart">
-        <img
-          src="/images/club/org-chart.png"
-          alt="索思科技协会组织架构：主席团下设办公室、宣传部、学术部、技术部，技术部下设技术宣传组、运维保障组、游戏开发组、硬件开发组、项目研发组和 B06 创新实验室"
-          width="1080"
-          height="310"
-          loading="lazy"
-          decoding="async"
-        />
-      </figure>
+          <div class="gallery-row" data-gallery-row tabindex="0" aria-label={`${section.label}，横向滚动浏览，点击图片放大`}>
+            {section.images.map((image, index) => (
+              <div class="gallery-card-slot">
+                <button
+                  class="gallery-card"
+                  type="button"
+                  style={`--reveal-delay: ${(index % 6) * 100}ms;`}
+                  data-gallery-item
+                  data-full={image.full}
+                  data-caption={image.caption}
+                  aria-label={`查看${image.caption}`}
+                >
+                <span class="gallery-card-media">
+                  <img
+                    src={image.src}
+                    alt={image.caption}
+                    width={image.width}
+                    height={image.height}
+                    loading={sectionIndex === 0 && index < 4 ? 'eager' : 'lazy'}
+                    decoding="async"
+                    draggable="false"
+                  />
+                </span>
+                  <span class="gallery-card-hint" aria-hidden="true">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <circle cx="11" cy="11" r="7"></circle>
+                      <line x1="16.5" y1="16.5" x2="21" y2="21"></line>
+                      <line x1="11" y1="8" x2="11" y2="14"></line>
+                      <line x1="8" y1="11" x2="14" y2="11"></line>
+                    </svg>
+                  </span>
+                </button>
+              </div>
+            ))}
+          </div>
+        </section>
+      ))}
+    </main>
 
-      <div class="about-copy">
-        <p>
-          索思近年来先后获评2025年首都高校“学生最喜爱的社团”、北科“87级校友基金”优秀学生社团、第八届“计通之光”计通先锋，连续四年获评iCAN大赛“十佳创新社团”，并拥有校“团内百优”优秀团支部、华为智能基座“披荆斩棘奖”等荣誉。
-        </p>
-        <p>
-          成员累计获得200余项竞赛奖项，其中国家级50余项、省部级100余项，并产出多篇学术论文与在审发明专利；多名社员跻身年级前列，获得国家奖学金。
-        </p>
-      </div>
-    </section>
+    <Footer />
+  </div>
 
-    <section class="departments">
-      <Departments />
-    </section>
-  </main>
-
-  <Footer />
+  <div
+    class="gallery-lightbox"
+    id="gallery-lightbox"
+    role="dialog"
+    aria-modal="true"
+    aria-label="图片预览"
+    aria-hidden="true"
+  >
+    <div class="gallery-lightbox-backdrop" data-gallery-close></div>
+    <button class="gallery-lightbox-close" type="button" data-gallery-close aria-label="关闭预览">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+        <line x1="18" y1="6" x2="6" y2="18"></line>
+        <line x1="6" y1="6" x2="18" y2="18"></line>
+      </svg>
+    </button>
+    <button class="gallery-lightbox-arrow is-prev" type="button" data-gallery-prev aria-label="上一张">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+        <polyline points="15 18 9 12 15 6"></polyline>
+      </svg>
+    </button>
+    <figure class="gallery-lightbox-stage">
+      <img id="gallery-lightbox-image" alt="" />
+      <figcaption class="gallery-lightbox-caption">
+        <span id="gallery-lightbox-caption-text"></span>
+        <span class="gallery-lightbox-counter" id="gallery-lightbox-counter"></span>
+      </figcaption>
+    </figure>
+    <button class="gallery-lightbox-arrow is-next" type="button" data-gallery-next aria-label="下一张">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+        <polyline points="9 18 15 12 9 6"></polyline>
+      </svg>
+    </button>
+  </div>
 </BaseLayout>
 
-<style>
-  .home {
-    padding-top: 6rem;
-  }
-
-  .hero {
-    padding: 2.5rem 0 1rem;
-    text-align: center;
-  }
-
-  .hero h1 {
-    font-size: clamp(2.5rem, 6vw, 3.5rem);
-    margin-bottom: 1.25rem;
-    background: linear-gradient(135deg, var(--color-primary), var(--color-primary-hover));
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-  }
-
-  .hero-slogan {
-    color: var(--home-intro-color);
-    font-size: clamp(1.1rem, 2.5vw, 1.35rem);
-    font-weight: 500;
-    letter-spacing: 0.12em;
-    margin-bottom: 1rem;
-  }
-
-  .hero-intro {
-    color: var(--home-intro-color);
-    font-size: 1rem;
-    line-height: 1.9;
-    max-width: 640px;
-    margin: 0 auto;
-  }
-
-  .hero-social {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: flex-start;
-    gap: 0.4rem 1.5rem;
-    max-width: 640px;
-    margin: 1.5rem auto 0;
-    text-align: left;
-  }
-
-  .hero-social-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.375rem;
-    color: var(--text-secondary);
-    font-size: 0.875rem;
-    font-weight: 500;
-    transition: color var(--transition-fast);
-  }
-
-  .hero-social-link:hover {
-    color: var(--color-primary);
-  }
-
-  .hero-social-icon {
-    flex-shrink: 0;
-  }
-
-  .about {
-    max-width: 100%;
-    padding-top: 3.5rem;
-  }
-
-  .section-heading {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    font-size: 1.25rem;
-    margin-bottom: 1.5rem;
-  }
-
-  .section-heading::before {
-    content: '';
-    width: 4px;
-    height: 1.15em;
-    border-radius: 9999px;
-    background: var(--color-primary);
-  }
-
-  .about-photo,
-  .about-chart {
-    margin: 0 0 1.5rem;
-    border: 1px solid var(--border-color);
-    border-radius: 16px;
-    overflow: hidden;
-    background: #ffffff;
-  }
-
-  .about-photo img,
-  .about-chart img {
-    display: block;
-    width: 100%;
-    height: auto;
-  }
-
-  .about-chart {
-    padding: 1.25rem;
-  }
-
-  .about-copy {
-    margin-bottom: 1.5rem;
-  }
-
-  .about-copy p {
-    color: var(--text-secondary);
-    font-size: 1.05rem;
-    line-height: 1.95;
-    margin: 0 0 1rem;
-  }
-
-  .about-copy p:last-child {
-    margin-bottom: 0;
-  }
 
 
-  .departments {
-    max-width: 100%;
-    margin: 3.5rem 0 0;
-  }
-
-  .departments :global(h1) {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    font-size: 1.25rem;
-    margin: 0 0 1.5rem;
-  }
-
-  .departments :global(h1)::before {
-    content: '';
-    width: 4px;
-    height: 1.15em;
-    border-radius: 9999px;
-    background: var(--color-primary);
-  }
-
-  .departments :global(.dept-photo) {
-    margin: 1rem 0 1.25rem;
-    border: 1px solid var(--border-color);
-    border-radius: 12px;
-    overflow: hidden;
-  }
-
-  .departments :global(.dept-photo img) {
-    display: block;
-    width: 100%;
-    height: auto;
-  }
-
-  .departments :global(h2) {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    margin: 2rem 0 0.5rem;
-    font-size: 1.15rem;
-    color: var(--text-primary);
-  }
-
-  .departments :global(h2)::before {
-    content: '';
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: var(--color-primary);
-  }
-
-  .departments :global(h3) {
-    margin: 1.5rem 0 0.35rem;
-    font-size: 1.05rem;
-    color: var(--text-primary);
-  }
-
-  .departments :global(p) {
-    margin: 0 0 0.75rem;
-    color: var(--text-secondary);
-    font-size: 1.05rem;
-    line-height: 1.9;
-  }
-
-  .departments :global(p:last-child) {
-    margin-bottom: 0;
-  }
-
-  @media (max-width: 520px) {
-    .departments {
-      margin-top: 2.5rem;
-    }
-  }
-
-  @media (max-width: 640px) {
-    .about-chart {
-      overflow-x: auto;
-      overflow-y: hidden;
-    }
-
-    .about-chart img {
-      min-width: 680px;
-    }
-  }
-
-  @media (max-width: 520px) {
-    .about {
-      padding-top: 2.5rem;
-    }
-
-    .about-photo,
-    .about-chart {
-      border-radius: 12px;
-    }
-
-    .about-chart {
-      padding: 0.75rem;
-    }
-  }
-</style>
+<script>
+  import '../scripts/gallery';
+</script>

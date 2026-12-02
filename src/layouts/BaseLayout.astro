@@ -7,6 +7,10 @@ import BackToTop from '../components/BackToTop.astro';
 import CodeBlockCopy from '../components/CodeBlockCopy.astro';
 import Lightbox from '../components/Lightbox.astro';
 import PaletteTheme from '../components/PaletteTheme.astro';
+import Companion from '../components/Companion.astro';
+import PageReveal from '../components/PageReveal.astro';
+import SmoothScroll from '../components/SmoothScroll.astro';
+import HomeLanding from '../components/HomeLanding.astro';
 
 interface Props {
   title?: string;
@@ -19,12 +23,15 @@ const {
   description = siteConfig.description,
   bodyClass
 } = Astro.props;
+
+const showCompanion = bodyClass !== 'gallery-mode';
 ---
 
 <!DOCTYPE html>
 <html lang={siteConfig.lang}>
   <head>
     <meta charset="utf-8" />
+    <script is:inline>document.documentElement.classList.add('js');</script>
     <link rel="icon" type="image/png" href="/logo.png" />
     <link rel="apple-touch-icon" href="/logo.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -33,6 +40,9 @@ const {
     <title>{title}</title>
     {siteConfig.features?.rss && (
       <link rel="alternate" type="application/rss+xml" title={siteConfig.title + ' RSS'} href="/rss.xml" />
+    )}
+    {bodyClass === 'gallery-mode' && (
+      <link rel="preload" as="image" href="/images/brand/SourceLogoString_v3.svg" type="image/svg+xml" />
     )}
 
     <ClientRouter />
@@ -106,6 +116,10 @@ const {
   <body class={bodyClass}>
     <div class="site-watermark" aria-hidden="true"></div>
     <slot />
+    {bodyClass === 'gallery-mode' && <HomeLanding />}
+    <PageReveal />
+    <SmoothScroll />
+    {showCompanion && <Companion />}
     {siteConfig.features?.backToTop && <BackToTop />}
     <CodeBlockCopy />
     {siteConfig.features?.lightbox && <Lightbox />}

@@ -20,8 +20,8 @@ export const siteConfig = {
 
   // Navigation links — displayed in capsule nav bar
   nav: [
-    { title: 'Home', href: '/gallery' },
-    { title: 'About', href: '/' },
+    { title: 'Home', href: '/' },
+    { title: 'About', href: '/about' },
     { title: 'Members', href: '/members' },
     { title: 'Blogs', href: '/blogs' },
   ],

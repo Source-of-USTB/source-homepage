@@ -1,0 +1,106 @@
+---
+/**
+ * Hash-link scrolling with the same curve as f-g-s:
+ *   duration: 1000ms
+ *   easing:   easeInOutExpo
+ *   offset:   header height + 50px on PC, +20px on mobile
+ *
+ * f-g-s uses jQuery .animate(); this is a dependency-free requestAnimationFrame
+ * implementation. It does not read layout inside the animation loop.
+ */
+---
+
+<script>
+  const easeInOutExpo = (t: number) => {
+    if (t === 0 || t === 1) return t;
+    return t < 0.5
+      ? 0.5 * Math.pow(2, 20 * t - 10)
+      : 0.5 * (2 - Math.pow(2, -20 * t + 10));
+  };
+
+  const smoothScrollApi = (() => {
+    let frame = 0;
+
+    const cancel = () => {
+      if (frame) {
+        cancelAnimationFrame(frame);
+        frame = 0;
+      }
+    };
+
+    const jump = (top: number) => {
+      const html = document.documentElement;
+      const previous = html.style.scrollBehavior;
+      html.style.scrollBehavior = 'auto';
+      window.scrollTo(0, top);
+      html.style.scrollBehavior = previous;
+    };
+
+    const scrollToY = (top: number, duration: number) => {
+      cancel();
+
+      const start = window.scrollY;
+      const delta = top - start;
+      if (Math.abs(delta) < 1) return;
+
+      const html = document.documentElement;
+      const previous = html.style.scrollBehavior;
+      html.style.scrollBehavior = 'auto';
+      let startTime: number | null = null;
+
+      const step = (timestamp: number) => {
+        if (startTime === null) startTime = timestamp;
+        const progress = Math.min(1, (timestamp - startTime) / duration);
+        window.scrollTo(0, start + delta * easeInOutExpo(progress));
+
+        if (progress < 1) {
+          frame = requestAnimationFrame(step);
+        } else {
+          frame = 0;
+          html.style.scrollBehavior = previous;
+        }
+      };
+
+      frame = requestAnimationFrame(step);
+    };
+
+    const onClick = (event: MouseEvent) => {
+      if (event.defaultPrevented || event.button !== 0) return;
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+
+      const targetEl = event.target instanceof Element ? event.target : null;
+      const link = targetEl?.closest<HTMLAnchorElement>('a[href^="#"]');
+      if (!link) return;
+
+      const href = link.getAttribute('href') || '';
+      const hash = href.split('#')[1];
+      if (!hash) return;
+
+      const target = document.getElementById(decodeURIComponent(hash));
+      if (!target) return;
+
+      event.preventDefault();
+
+      const header = document.querySelector<HTMLElement>('.capsule-nav');
+      const headerHeight = header?.offsetHeight || 0;
+      const mobile = window.matchMedia('(max-width: 768px)').matches;
+      const offset = headerHeight + (mobile ? 20 : 50);
+      const top = Math.max(0, target.getBoundingClientRect().top + window.scrollY - offset);
+
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        cancel();
+        jump(top);
+        return;
+      }
+
+      scrollToY(top, 1000);
+    };
+
+    return { onClick };
+  })();
+
+  if (!(window as any).__smoothScrollBound) {
+    (window as any).__smoothScrollBound = true;
+    document.addEventListener('click', smoothScrollApi.onClick, true);
+  }
+</script>

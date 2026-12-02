@@ -1,0 +1,55 @@
+---
+/**
+ * Page-load reveal, inspired by Foxtail-Grass Studio's 2023 theme.
+ *
+ * The CSS in global.css keeps the main page, nav and footer at opacity: 0
+ * while html.js + body:not(.page-ready). This component adds .page-ready after
+ * the first paint, so the browser only has to transition opacity once. It
+ * avoids per-element JS, filters and scroll listeners.
+ */
+---
+
+<script>
+  const revealPage = () => {
+    if (!document.body) return;
+    document.body.classList.add('page-ready');
+  };
+
+  const markJs = () => {
+    // Astro swaps the <html> class list during client navigation, which drops
+    // the inline "js" marker added on the first load. Re-add it before reveal.
+    document.documentElement.classList.add('js');
+  };
+
+  const scheduleReveal = () => {
+    markJs();
+    // Two frames: make sure the hidden state is painted once before the
+    // opacity animation starts (especially important after a View Transition).
+    requestAnimationFrame(() => {
+      requestAnimationFrame(revealPage);
+    });
+  };
+
+  if (!(window as any).__pageRevealBound) {
+    (window as any).__pageRevealBound = true;
+
+    document.addEventListener('astro:before-swap', (event) => {
+      const newDoc = event.newDocument;
+      if (!newDoc) return;
+      // Mark and hide the incoming document before it is painted, so it
+      // cannot flash visible between the swap and astro:page-load.
+      newDoc.documentElement.classList.add('js');
+      newDoc.body?.classList.remove('page-ready');
+    });
+
+    document.addEventListener('astro:after-swap', () => {
+      markJs();
+      document.body.classList.remove('page-ready');
+    });
+
+    document.addEventListener('astro:page-load', scheduleReveal);
+    scheduleReveal();
+  } else {
+    scheduleReveal();
+  }
+</script>
