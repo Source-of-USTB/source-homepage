@@ -26,3 +26,4 @@ pnpm-debug.log*
 
 # private docs (not for public repo)
 docs/private/
+src/data/planet/
