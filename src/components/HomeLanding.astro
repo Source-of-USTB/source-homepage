@@ -90,31 +90,51 @@
 <script>
   const ICON_SELECTOR = '[data-home-landing-icon]';
   const DRAW_DURATION = 900;
-  const MOVE_DURATION = 1900;
-  const LANDING_DURATION = DRAW_DURATION + MOVE_DURATION;
+  const FADE_DURATION = 700;
+  const PAGE_DELAY = DRAW_DURATION + FADE_DURATION; // 1.6s
+  const PAGE_REVEAL_DURATION = 1200;
+  const LANDING_DURATION = PAGE_DELAY + PAGE_REVEAL_DURATION; // 2.8s
 
   const stopScroll = (event: Event) => {
     event.preventDefault();
   };
 
   let active: { icon: HTMLElement; frame: Animation | null } | null = null;
+  let unlockTimer = 0;
+  let safetyTimer = 0;
 
   const releaseScroll = () => {
+    if (unlockTimer) {
+      clearTimeout(unlockTimer);
+      unlockTimer = 0;
+    }
     document.documentElement.classList.remove('home-landing-lock');
-    document.body.classList.remove('home-landing');
+    document.body.classList.remove('home-landing', 'home-intro');
+    document.body.style.removeProperty('--home-page-delay');
+    document.body.style.removeProperty('--home-page-duration');
     window.removeEventListener('wheel', stopScroll);
     window.removeEventListener('touchmove', stopScroll);
   };
 
-  const finish = () => {
+  // The flame has finished fading out in place. Do not unlock yet: the page
+  // shell is still fading in underneath it.
+  const finishLogo = () => {
     if (!active) return;
     const icon = active.icon;
     active = null;
-    releaseScroll();
     icon.remove();
+    document.body.classList.remove('home-landing');
   };
 
   const cleanup = () => {
+    if (unlockTimer) {
+      clearTimeout(unlockTimer);
+      unlockTimer = 0;
+    }
+    if (safetyTimer) {
+      clearTimeout(safetyTimer);
+      safetyTimer = 0;
+    }
     if (active) {
       active.frame?.cancel();
       active.icon.remove();
@@ -154,6 +174,7 @@
 
     if ((window as any).__homeLandingPlayed) {
       icon.remove();
+      document.body.classList.remove('home-intro');
       return;
     }
     (window as any).__homeLandingPlayed = true;
@@ -161,58 +182,41 @@
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reduceMotion || typeof icon.animate !== 'function') {
       icon.remove();
+      document.body.classList.remove('home-intro');
       return;
     }
 
-    const target = document.querySelector<HTMLElement>(
-      '.site-watermark:not([data-home-landing-icon])',
-    );
-    if (!target) {
-      icon.remove();
-      return;
-    }
-
-    // Stretch the Home page reveal so the page becomes fully visible exactly
-    // when the flame has finished travelling and fading.
+    // Hold the page hidden while the flame draws and fades in place. The page
+    // reveal starts only after the flame has disappeared.
+    document.body.style.setProperty('--home-page-delay', `${PAGE_DELAY}ms`);
+    document.body.style.setProperty('--home-page-duration', `${PAGE_REVEAL_DURATION}ms`);
     document.body.classList.add('home-landing', 'home-intro');
     document.documentElement.classList.add('home-landing-lock');
     window.addEventListener('wheel', stopScroll, { passive: false });
     window.addEventListener('touchmove', stopScroll, { passive: false });
 
-    const startRect = icon.getBoundingClientRect();
-    const targetRect = target.getBoundingClientRect();
-    const dx = (targetRect.left + targetRect.width / 2) - (startRect.left + startRect.width / 2);
-    const dy = (targetRect.top + targetRect.height / 2) - (startRect.top + startRect.height / 2);
-    const distance = Math.hypot(dx, dy);
-    const angle = Math.atan2(dy, dx) * 180 / Math.PI;
-    const speed = distance / MOVE_DURATION;
-
-    icon.dataset.landingAngle = angle.toFixed(2);
-    icon.dataset.landingSpeed = speed.toFixed(3);
-    icon.dataset.landingDistance = distance.toFixed(2);
-
     const startOpacity = Number.parseFloat(getComputedStyle(icon).opacity) || 1;
-    const end = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
 
-    // Let the SVG draw itself first; then move/fade to the background position.
+    // Fade out in place; no translate. The page shell starts its own reveal
+    // at PAGE_DELAY, exactly when this animation ends.
     const frame = icon.animate([
-      { transform: 'translate(-50%, -50%)', opacity: startOpacity, offset: 0 },
-      {
-        transform: `translate(calc(-50% + ${dx * 0.55}px), calc(-50% + ${dy * 0.55}px))`,
-        opacity: startOpacity * 0.9,
-        offset: 0.55,
-      },
-      { transform: end, opacity: 0, offset: 1 },
+      { opacity: startOpacity, offset: 0 },
+      { opacity: startOpacity, offset: 0.25 },
+      { opacity: 0, offset: 1 },
     ], {
-      duration: MOVE_DURATION,
+      duration: FADE_DURATION,
       delay: DRAW_DURATION,
       easing: 'cubic-bezier(0.455, 0.03, 0.515, 0.955)',
       fill: 'forwards',
     });
 
     active = { icon, frame };
-    frame.finished.then(finish).catch(finish);
-    window.setTimeout(finish, LANDING_DURATION + 500);
+    frame.finished.then(finishLogo).catch(finishLogo);
+
+    // Safety cleanup if the Web Animation never settles.
+    safetyTimer = window.setTimeout(finishLogo, PAGE_DELAY + 500);
+    // Keep scrolling locked until the page itself has finished fading in.
+    unlockTimer = window.setTimeout(releaseScroll, LANDING_DURATION);
   };
 
   if (!(window as any).__homeLandingBound) {

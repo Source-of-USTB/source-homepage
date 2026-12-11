@@ -639,3 +639,20 @@
     transition: none;
   }
 }
+
+/* Keep the large background flame hidden until all three photo-wall rows
+   have finished their entrance animations. Once the gate opens, the normal
+   scroll-driven opacity fades in over 1.2s. */
+body.gallery-mode:not(.gallery-wall-ready) .site-watermark {
+  opacity: 0 !important;
+}
+
+body.gallery-mode.gallery-wall-ready .site-watermark {
+  transition: opacity 1.2s cubic-bezier(0.455, 0.03, 0.515, 0.955);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.gallery-mode.gallery-wall-ready .site-watermark {
+    transition: none;
+  }
+}

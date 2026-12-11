@@ -54,6 +54,7 @@ src/
     Navigation.astro        Capsule navigation
     Footer.astro            Site footer
     PageReveal.astro        Page-load reveal/transition state
+    ServiceWorker.astro     Production-only service worker registration
     SmoothScroll.astro      Hash-link scrolling with f-g-s easing
     HomeLanding.astro       First-load flame icon and scroll lock
     Companion.astro         Sakana companion widget
@@ -81,6 +82,7 @@ src/
     planet/                 Synced member/blog feed data
   content.config.ts         Astro content collections
 public/
+  sw.js                     Weak-network static cache service worker
   gallery/                  Home photo wall images
   images/brand/             Brand line art
   images/live2d/            Companion artwork
@@ -88,6 +90,23 @@ public/
   palette/                  PaletteNet runtime/model data
   planet/avatars/           Synced member avatars
 ```
+
+## Weak-network cache
+
+Production builds register `/sw.js` after the page loads. The service worker:
+
+- precaches `/`, `/about`, `/members`, `/blogs` and the core logo/hero assets
+- serves same-origin static assets (`_astro`, images, gallery, palette, vendor,
+  planet avatars) from cache first, then refreshes them in the background
+- fetches page HTML network-first and falls back to cached pages, then `/`, when
+  the network is unavailable
+- also handles the ClientRouter's HTML fetches, so client-side navigation works
+  offline after a page has been visited
+- refuses malformed/partial responses, cross-origin requests, Range requests and
+  the service worker script itself
+
+The worker is not registered during `npm run dev`. When changing `public/sw.js`
+or its cache strategy, bump the `CACHE` version in that file.
 
 ## Member data
 

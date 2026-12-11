@@ -1,0 +1,18 @@
+---
+// Registers the weak-network cache only in production builds. The dev server
+// must not be controlled by a stale service worker while editing.
+---
+<script>
+  if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+    const register = () => {
+      navigator.serviceWorker
+        .register('/sw.js', { scope: '/', updateViaCache: 'none' })
+        .catch(error => {
+          console.warn('Service Worker 注册失败（不影响正常使用）:', error);
+        });
+    };
+
+    if (document.readyState === 'complete') register();
+    else window.addEventListener('load', register, { once: true });
+  }
+</script>

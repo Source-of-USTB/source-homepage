@@ -15,6 +15,9 @@ if (!(window as any).__galleryPageScriptInitialized) {
   let galleryHeroBottom = 0;
   let galleryResizeHandler: (() => void) | null = null;
   let galleryRevealObserver: IntersectionObserver | null = null;
+  let galleryWallTimers: number[] = [];
+  let galleryWallSectionCount = 0;
+  const completedWallSections = new Set<HTMLElement>();
   let lightboxOpen = false;
   let lightboxItems: { full: string; caption: string }[] = [];
   let lightboxIndex = 0;
@@ -80,17 +83,32 @@ if (!(window as any).__galleryPageScriptInitialized) {
     if (next) next.disabled = row.scrollLeft >= max - 4;
   }
 
+  function markGalleryWallReady() {
+    if (!document.body.classList.contains('gallery-mode')) return;
+    document.body.classList.add('gallery-wall-ready');
+  }
+
+  function completeGalleryWallSection(section: HTMLElement) {
+    completedWallSections.add(section);
+    if (galleryWallSectionCount > 0 &&
+        completedWallSections.size >= galleryWallSectionCount) {
+      markGalleryWallReady();
+    }
+  }
+
   function initGalleryReveal() {
     if (galleryRevealObserver) return;
 
-    const sections = document.querySelectorAll<HTMLElement>('.gallery-section');
+    const sections = [...document.querySelectorAll<HTMLElement>('.gallery-section')];
     const cards = document.querySelectorAll<HTMLElement>('.gallery-card');
+    galleryWallSectionCount = sections.length;
 
     // Reduced motion / missing IO: no entrance motion at all.
     if (!('IntersectionObserver' in window) ||
         window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       sections.forEach(section => section.classList.add('is-revealed'));
       cards.forEach(card => card.classList.add('is-visible', 'is-instant'));
+      sections.forEach(section => completeGalleryWallSection(section));
       return;
     }
 
@@ -98,26 +116,54 @@ if (!(window as any).__galleryPageScriptInitialized) {
     // Animate only the cards that are actually visible when the row first
     // appears; all other cards are made visible immediately, so scrolling a
     // row to the right never introduces a second fade-in.
+    const revealSection = (section: HTMLElement, animate: boolean) => {
+      if (section.dataset.wallTracked === 'true') return;
+      section.dataset.wallTracked = 'true';
+      section.classList.add('is-revealed');
+
+      const viewportWidth = window.innerWidth;
+      const viewportHeight = window.innerHeight;
+      let anyAnimatedCard = false;
+
+      section.querySelectorAll<HTMLElement>('.gallery-card-slot').forEach(slot => {
+        const card = slot.querySelector<HTMLElement>('.gallery-card');
+        if (!card) return;
+        const rect = slot.getBoundingClientRect();
+        const visible = rect.right > 0 &&
+          rect.left < viewportWidth &&
+          rect.bottom > 0 &&
+          rect.top < viewportHeight;
+        card.classList.add('is-visible');
+        if (!animate || !visible) {
+          card.classList.add('is-instant');
+        } else {
+          anyAnimatedCard = true;
+        }
+      });
+
+      // Card motion: 2.2s. The rise row adds up to 0.5s stagger.
+      // If only the section head is visible, wait for its 1.2s reveal.
+      const delay = anyAnimatedCard
+        ? (section.dataset.reveal === 'rise' ? 2780 : 2280)
+        : 1280;
+      const timer = window.setTimeout(() => {
+        completeGalleryWallSection(section);
+      }, delay);
+      galleryWallTimers.push(timer);
+    };
+
     galleryRevealObserver = new IntersectionObserver(entries => {
       for (const entry of entries) {
         if (!entry.isIntersecting) continue;
         const section = entry.target as HTMLElement;
-        section.classList.add('is-revealed');
+        const index = sections.indexOf(section);
 
-        const viewportWidth = window.innerWidth;
-        const viewportHeight = window.innerHeight;
-        section.querySelectorAll<HTMLElement>('.gallery-card-slot').forEach(slot => {
-          const card = slot.querySelector<HTMLElement>('.gallery-card');
-          if (!card) return;
-          const rect = slot.getBoundingClientRect();
-          const visible = rect.right > 0 &&
-            rect.left < viewportWidth &&
-            rect.bottom > 0 &&
-            rect.top < viewportHeight;
-          card.classList.add('is-visible');
-          if (!visible) card.classList.add('is-instant');
-        });
-
+        // If a fast scroll jumps over a row, still resolve that row so the
+        // completion gate cannot get stuck. Its off-screen cards are instant.
+        for (let i = 0; i < index; i += 1) {
+          revealSection(sections[i], false);
+        }
+        revealSection(section, true);
         galleryRevealObserver?.unobserve(section);
       }
     }, {
@@ -240,9 +286,16 @@ if (!(window as any).__galleryPageScriptInitialized) {
     }
     galleryHero = null;
     galleryHeroBottom = 0;
+    galleryWallTimers.forEach(timer => clearTimeout(timer));
+    galleryWallTimers = [];
+    completedWallSections.clear();
+    galleryWallSectionCount = 0;
     galleryRevealObserver?.disconnect();
     galleryRevealObserver = null;
-    document.body.classList.remove('gallery-nav-visible');
+    document.querySelectorAll<HTMLElement>('.gallery-section').forEach(section => {
+      delete section.dataset.wallTracked;
+    });
+    document.body.classList.remove('gallery-nav-visible', 'gallery-wall-ready');
     document.body.style.removeProperty('--gallery-watermark-progress');
     if (lightboxOpen) closeLightbox();
   }

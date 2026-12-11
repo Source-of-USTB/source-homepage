@@ -11,6 +11,7 @@ import Companion from '../components/Companion.astro';
 import PageReveal from '../components/PageReveal.astro';
 import SmoothScroll from '../components/SmoothScroll.astro';
 import HomeLanding from '../components/HomeLanding.astro';
+import ServiceWorker from '../components/ServiceWorker.astro';
 
 interface Props {
   title?: string;
@@ -152,6 +153,7 @@ const showCompanion = bodyClass !== 'gallery-mode' && bodyClass !== 'photo-archi
     {bodyClass === 'gallery-mode' && <HomeLanding />}
     <PageReveal />
     <SmoothScroll />
+    <ServiceWorker />
     {showCompanion && <Companion />}
     {siteConfig.features?.backToTop && <BackToTop />}
     <CodeBlockCopy />

@@ -110,15 +110,17 @@ html.js body.page-ready .gallery-sidebar {
   animation: gallery-hero-in 2s cubic-bezier(0.455, 0.03, 0.515, 0.955) 0.5s both;
 }
 
-/* On the first Home load the flame gets 2.8s; the page shell, hero and
-   sidebar finish exactly as the flame is removed. */
+/* On the first Home load the flame draws and fades in place first; the page
+   shell waits for it, then fades in over 1.2s. */
 html.js body.home-intro.page-ready > .gallery-page {
-  animation-duration: 2.8s;
+  animation-delay: var(--home-page-delay, 1.6s);
+  animation-duration: var(--home-page-duration, 1.2s);
 }
 
 html.js body.home-intro.page-ready .gallery-hero-media,
 html.js body.home-intro.page-ready .gallery-sidebar {
-  animation-duration: 2.3s;
+  animation-delay: var(--home-page-delay, 1.6s);
+  animation-duration: var(--home-page-duration, 1.2s);
 }
 
 html.js .gallery-section-head {
