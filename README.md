@@ -44,6 +44,14 @@ browser; the search field filters titles, authors and post text across the whole
 feed. The current query and page are mirrored into `?q=&page=` for sharing and
 reloading.
 
+The top navigation uses a scroll-driven liquid-glass split: at the top of the
+page it is a flat, unblurred rim; once scrolled it becomes the frosted capsule,
+then splits into the logo, current-page pill and controls. The active pill uses
+the Members card's second-deepest shade in both light and dark mode. Its lens
+also squashes during fast travel, blooms/dissolves on press-and-hold, wobbles
+while moving, and supports drag-to-commit routes with page-wide selection
+suppression while the pointer is down.
+
 ## Project structure
 
 ```text
@@ -92,12 +100,14 @@ src/
     callout.css             GitHub-style markdown alerts
     code-block.css          Code block presentation
     blogs.css               Blogs search/pagination controls
+    navigation.css          Site nav capsule, glass split, lens and mobile menu
     quiz-practice.css       Quiz shell/question UI
     quiz-result.css         Quiz score and wrong-answer table
     quiz-history.css        Practice-history table and mobile cards
   scripts/
     blogs.ts                Blogs search, pagination and URL state
     gallery.ts              Home gallery UI, observers and lightbox
+    liquid-nav.ts           Nav split/lens controller (filter + press/drag)
     quiz-practice.ts        Quiz bootstrap and ClientRouter lifecycle
     quiz/
       controller.ts         Session/history orchestration
