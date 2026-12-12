@@ -1,0 +1,118 @@
+---
+import type { QuizMode } from '../../data/quiz/modes';
+
+interface Props {
+  mode: QuizMode;
+}
+
+const { mode } = Astro.props;
+---
+
+<button type="button" class="quiz-mode-card" data-quiz-mode={mode.id}>
+  <span class="quiz-mode-card__icon" aria-hidden="true">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      {mode.icon === 'list' && (
+        <>
+          <line x1="8" y1="6" x2="21" y2="6" />
+          <line x1="8" y1="12" x2="21" y2="12" />
+          <line x1="8" y1="18" x2="21" y2="18" />
+          <circle cx="3.5" cy="6" r="1" />
+          <circle cx="3.5" cy="12" r="1" />
+          <circle cx="3.5" cy="18" r="1" />
+        </>
+      )}
+      {mode.icon === 'shuffle' && (
+        <>
+          <polyline points="16 3 21 3 21 8" />
+          <line x1="4" y1="20" x2="21" y2="3" />
+          <polyline points="21 16 21 21 16 21" />
+          <line x1="15" y1="15" x2="21" y2="21" />
+          <line x1="4" y1="4" x2="9" y2="9" />
+        </>
+      )}
+      {mode.icon === 'repeat' && (
+        <>
+          <polyline points="17 1 21 5 17 9" />
+          <path d="M3 11V9a4 4 0 0 1 4-4h14" />
+          <polyline points="7 23 3 19 7 15" />
+          <path d="M21 13v2a4 4 0 0 1-4 4H3" />
+        </>
+      )}
+    </svg>
+  </span>
+
+  <span class="quiz-mode-card__title">{mode.title}</span>
+  <span class="quiz-mode-card__desc">{mode.description}</span>
+</button>
+
+<style>
+  .quiz-mode-card {
+    display: block;
+    width: 100%;
+    padding: 1.35rem 1.35rem 1.5rem;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 18px;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition:
+      border-color var(--transition-fast),
+      background var(--transition-fast),
+      transform var(--transition-fast),
+      box-shadow var(--transition-fast);
+  }
+
+  .quiz-mode-card:hover {
+    border-color: var(--color-primary);
+    background: color-mix(in srgb, var(--color-primary) 6%, var(--bg-secondary));
+    box-shadow: var(--shadow-md);
+    transform: translateY(-2px);
+  }
+
+  .quiz-mode-card:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+
+  .quiz-mode-card:active {
+    transform: translateY(0);
+  }
+
+  .quiz-mode-card__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    margin-bottom: 0.9rem;
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--color-primary) 12%, transparent);
+    color: var(--color-primary);
+  }
+
+  .quiz-mode-card__title {
+    display: block;
+    margin: 0 0 0.35rem;
+    font-size: 1rem;
+    font-weight: 600;
+  }
+
+  .quiz-mode-card__desc {
+    display: block;
+    color: var(--text-secondary);
+    font-size: 0.875rem;
+    line-height: 1.75;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .quiz-mode-card {
+      transition: none;
+    }
+
+    .quiz-mode-card:hover {
+      transform: none;
+    }
+  }
+</style>

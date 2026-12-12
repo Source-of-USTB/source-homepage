@@ -1,0 +1,59 @@
+---
+import QuizQuestionPanel from './QuizQuestionPanel.astro';
+import QuizResultPanel from './QuizResultPanel.astro';
+import QuizHistoryPanel from './QuizHistoryPanel.astro';
+import '../../styles/quiz-practice.css';
+
+interface Props {
+  bankId: string;
+  bankTitle: string;
+}
+
+const { bankId, bankTitle } = Astro.props;
+---
+
+<section
+  class="quiz-practice"
+  data-quiz-practice
+  data-bank-id={bankId}
+  data-bank-title={bankTitle}
+  hidden
+>
+  <header class="quiz-practice__bar">
+    <button type="button" class="quiz-practice__exit" data-quiz-exit>
+      ← 返回
+    </button>
+    <div class="quiz-practice__meta">
+      <span class="quiz-practice__mode" data-quiz-mode-label>{bankTitle}</span>
+      <span class="quiz-practice__count" data-quiz-progress-text>准备中</span>
+    </div>
+  </header>
+
+  <p class="quiz-net" data-quiz-net hidden role="status"></p>
+
+  <div
+    class="quiz-progress"
+    role="progressbar"
+    aria-label="练习进度"
+    aria-valuemin="0"
+    aria-valuemax="100"
+    aria-valuenow="0"
+    data-quiz-progress
+  >
+    <span class="quiz-progress__fill" data-quiz-progress-bar></span>
+  </div>
+
+  <div class="quiz-state" data-quiz-loading hidden role="status">
+    <span class="quiz-spinner" aria-hidden="true"></span>
+    <p data-quiz-loading-text>正在加载题目…</p>
+  </div>
+
+  <div class="quiz-state quiz-state--error" data-quiz-error hidden role="alert">
+    <p data-quiz-error-text>题目加载失败</p>
+    <button type="button" class="quiz-retry" data-quiz-retry>重试</button>
+  </div>
+
+  <QuizHistoryPanel />
+  <QuizQuestionPanel />
+  <QuizResultPanel />
+</section>

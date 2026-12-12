@@ -1,0 +1,39 @@
+---
+import '../../styles/quiz-history.css';
+---
+
+<section
+  class="quiz-history"
+  data-quiz-history
+  hidden
+  aria-labelledby="quiz-history-title"
+>
+  <div class="quiz-history__head">
+    <h2 id="quiz-history-title" data-quiz-history-title>练习记录</h2>
+    <span class="quiz-history__summary" data-quiz-history-summary></span>
+  </div>
+
+  <div class="quiz-table-wrap quiz-history__table-wrap" data-quiz-history-table-wrap>
+    <table class="quiz-history-table" aria-label="练习记录">
+      <thead>
+        <tr>
+          <th scope="col">时间</th>
+          <th scope="col">模式</th>
+          <th scope="col">题数</th>
+          <th scope="col">正确率</th>
+          <th scope="col">题目成分</th>
+          <th scope="col">操作</th>
+        </tr>
+      </thead>
+      <tbody data-quiz-history-list></tbody>
+    </table>
+  </div>
+
+  <p class="quiz-history__empty" data-quiz-history-empty hidden>
+    还没有练习记录，先完成一组吧。
+  </p>
+
+  <p class="quiz-history__note">
+    记录以 gzip 压缩保存在当前浏览器，最多保留最近 120 条。
+  </p>
+</section>

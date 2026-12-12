@@ -1,0 +1,82 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Navigation from '../components/Navigation.astro';
+import Footer from '../components/Footer.astro';
+import QuizHero from '../components/quiz/QuizHero.astro';
+import QuizStats from '../components/quiz/QuizStats.astro';
+import QuizProgress from '../components/quiz/QuizProgress.astro';
+import QuizModeGrid from '../components/quiz/QuizModeGrid.astro';
+import QuizPractice from '../components/quiz/QuizPractice.astro';
+import { siteConfig } from '../config';
+import { defaultQuizBank } from '../data/quiz';
+
+const bank = defaultQuizBank;
+const description = `${bank.title}刷题`;
+const lead = `共 ${bank.manifest.total} 题`;
+---
+
+<BaseLayout title={'刷题 - ' + siteConfig.title} description={description} bodyClass="quiz-mode">
+  <Navigation />
+
+  <main class="container quiz-page">
+    <div class="quiz-landing" data-quiz-landing>
+      <QuizHero
+        kicker="毛概复习小工具"
+        title="SourceMaoGai"
+        badge={lead}
+      />
+
+      <QuizProgress />
+
+      <QuizStats bank={bank} />
+      <QuizModeGrid />
+
+      <p class="quiz-hint" data-quiz-hint hidden role="status"></p>
+
+      <p class="quiz-footnote">
+        如遇争议请以教材和课堂讲授为准。
+      </p>
+    </div>
+
+    <QuizPractice bankId={bank.id} bankTitle={bank.title} />
+  </main>
+
+  <Footer />
+</BaseLayout>
+
+<script>
+  import '../scripts/quiz-practice';
+</script>
+
+<style>
+  .quiz-page {
+    padding-top: 6rem;
+    padding-bottom: 2rem;
+  }
+
+  .quiz-hint {
+    margin: 0 0 1.5rem;
+    padding: 0.7rem 0.9rem;
+    border: 1px solid color-mix(in srgb, var(--color-primary) 25%, transparent);
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--color-primary) 8%, transparent);
+    color: var(--text-secondary);
+    font-size: 0.875rem;
+    line-height: 1.7;
+  }
+
+  .quiz-footnote {
+    margin: 0;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border-color);
+    color: var(--text-tertiary);
+    font-size: 0.8125rem;
+    line-height: 1.8;
+  }
+
+  @media (max-width: 760px) {
+    .quiz-page {
+      padding-top: 5.5rem;
+    }
+  }
+</style>

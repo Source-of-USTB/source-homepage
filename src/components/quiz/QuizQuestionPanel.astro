@@ -1,0 +1,49 @@
+<section class="quiz-question" data-quiz-question hidden>
+  <div class="quiz-question__meta">
+    <span class="quiz-question__type" data-quiz-type>单选题</span>
+    <span class="quiz-question__position" data-quiz-position>第 1 / 20 题</span>
+  </div>
+
+  <h2 class="quiz-question__prompt" data-quiz-prompt tabindex="-1"></h2>
+
+  <div class="quiz-options" data-quiz-options role="group" aria-label="选项"></div>
+
+  <div
+    class="quiz-feedback"
+    data-quiz-feedback
+    hidden
+    role="status"
+    aria-live="polite"
+  >
+    <p class="quiz-feedback__verdict" data-quiz-feedback-text></p>
+    <p class="quiz-feedback__answer" data-quiz-answer></p>
+  </div>
+
+  <div class="quiz-actions">
+    <button type="button" class="quiz-button quiz-button--ghost" data-quiz-prev>
+      上一题
+    </button>
+    <div class="quiz-actions__right">
+      <button
+        type="button"
+        class="quiz-button quiz-button--primary"
+        data-quiz-submit
+        hidden
+      >
+        提交答案
+      </button>
+      <button
+        type="button"
+        class="quiz-button quiz-button--primary"
+        data-quiz-next
+        hidden
+      >
+        下一题
+      </button>
+    </div>
+  </div>
+
+  <p class="quiz-shortcuts">
+    快捷键：A–D 选择，Enter 提交 / 下一题，← → 切换题目
+  </p>
+</section>

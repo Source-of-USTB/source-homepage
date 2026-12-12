@@ -6,8 +6,9 @@
  * https://github.com/itorr/sakana (ISC), except that its embedded takina
  * artwork is replaced by the supplied SourceChara asset.
  *
- * The init call below is intentionally identical to the demo:
- *   Sakana.init({ el: '.takina', character: 'takina', inertia: 0.001, decay: 1 })
+ * The upstream demo uses `inertia: 0.001, decay: 1` (perpetual drift).
+ * `decay: 0.99` adds a little damping so the character settles instead of
+ * drifting forever.
  */
 ---
 
@@ -85,7 +86,7 @@
         el: '.takina',
         character: 'takina',
         inertia: 0.001,
-        decay: 1,
+        decay: 0.99,
       });
     };
 

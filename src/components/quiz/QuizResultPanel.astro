@@ -1,0 +1,79 @@
+---
+import '../../styles/quiz-result.css';
+---
+
+<section
+  class="quiz-result"
+  data-quiz-result
+  hidden
+  aria-labelledby="quiz-result-title"
+>
+  <p class="quiz-result__eyebrow" data-quiz-result-eyebrow>本组完成</p>
+  <h2 id="quiz-result-title" data-quiz-result-title tabindex="-1">练习结果</h2>
+
+  <div class="quiz-result__stats">
+    <div class="quiz-result__stat">
+      <strong data-quiz-result-correct>0 / 0</strong>
+      <span>答对</span>
+    </div>
+    <div class="quiz-result__stat">
+      <strong data-quiz-result-accuracy>0%</strong>
+      <span>正确率</span>
+    </div>
+    <div class="quiz-result__stat">
+      <strong data-quiz-result-time>0:00</strong>
+      <span>用时</span>
+    </div>
+  </div>
+
+  <div class="quiz-result__wrong" data-quiz-result-wrong hidden>
+    <div class="quiz-result__wrong-head">
+      <h3>错题速览</h3>
+      <span
+        class="quiz-result__wrong-summary"
+        data-quiz-result-wrong-summary
+      ></span>
+    </div>
+
+
+    <div class="quiz-table-wrap">
+      <table class="quiz-wrong-table" aria-label="本组错题速览">
+        <thead>
+          <tr>
+            <th scope="col">题号</th>
+            <th scope="col">题型</th>
+            <th scope="col">题目</th>
+            <th scope="col">你的答案</th>
+            <th scope="col">正确答案</th>
+          </tr>
+        </thead>
+        <tbody data-quiz-result-wrong-list></tbody>
+      </table>
+    </div>
+  </div>
+
+  <p class="quiz-result__perfect" data-quiz-result-perfect hidden>
+    全部答对，漂亮。
+  </p>
+
+  <div class="quiz-result__actions">
+    <button
+      type="button"
+      class="quiz-button quiz-button--primary"
+      data-quiz-restart
+    >
+      再来一组
+    </button>
+    <button
+      type="button"
+      class="quiz-button quiz-button--ghost"
+      data-quiz-retry-wrong
+      hidden
+    >
+      重练错题
+    </button>
+    <button type="button" class="quiz-button quiz-button--ghost" data-quiz-back>
+      返回题库
+    </button>
+  </div>
+</section>
