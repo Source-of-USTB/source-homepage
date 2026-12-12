@@ -6,8 +6,9 @@
  * https://github.com/itorr/sakana (ISC), except that its embedded takina
  * artwork is replaced by the supplied SourceChara asset.
  *
- * The init call below is intentionally identical to the demo:
- *   Sakana.init({ el: '.takina', character: 'takina', inertia: 0.001, decay: 1 })
+ * The upstream demo uses `inertia: 0.001, decay: 1` (perpetual drift).
+ * `inertia: 0.0015` is a slightly stronger spring; `decay: 0.995` keeps a
+ * little more oscillation than `0.99` while still settling.
  */
 ---
 
@@ -84,8 +85,8 @@
       instance = (window as any).Sakana.init({
         el: '.takina',
         character: 'takina',
-        inertia: 0.001,
-        decay: 1,
+        inertia: 0.002,
+        decay: 0.997,
       });
     };
 

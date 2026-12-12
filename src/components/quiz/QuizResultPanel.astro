@@ -1,0 +1,114 @@
+---
+import '../../styles/quiz-result.css';
+---
+
+<section
+  class="quiz-result"
+  data-quiz-result
+  hidden
+  aria-labelledby="quiz-result-title"
+>
+  <p class="quiz-result__eyebrow" data-quiz-result-eyebrow>本组完成</p>
+  <h2 id="quiz-result-title" data-quiz-result-title tabindex="-1">练习结果</h2>
+
+  <div class="quiz-result__stats">
+    <div class="quiz-result__stat">
+      <strong data-quiz-result-correct>0 / 0</strong>
+      <span>答对</span>
+    </div>
+    <div class="quiz-result__stat">
+      <strong data-quiz-result-accuracy>0%</strong>
+      <span>正确率</span>
+    </div>
+    <div class="quiz-result__stat">
+      <strong data-quiz-result-time>0:00</strong>
+      <span>用时</span>
+    </div>
+  </div>
+
+  <div class="quiz-result__review" data-quiz-result-review hidden>
+    <div class="quiz-result__review-head">
+      <h3 data-quiz-result-review-title>题目回看</h3>
+      <span
+        class="quiz-result__review-summary"
+        data-quiz-result-review-summary
+      ></span>
+    </div>
+
+    <div
+      class="quiz-result__filters"
+      data-quiz-result-review-filters
+      role="group"
+      aria-label="筛选题目"
+    >
+      <button
+        type="button"
+        class="quiz-result__filter"
+        data-quiz-review-filter="all"
+        aria-pressed="true"
+      >
+        观看全部
+      </button>
+      <button
+        type="button"
+        class="quiz-result__filter"
+        data-quiz-review-filter="correct"
+        aria-pressed="false"
+      >
+        只看正确题目
+      </button>
+      <button
+        type="button"
+        class="quiz-result__filter"
+        data-quiz-review-filter="wrong"
+        aria-pressed="false"
+      >
+        只看错题
+      </button>
+    </div>
+
+    <div class="quiz-table-wrap" data-quiz-result-review-table>
+      <table class="quiz-review-table" aria-label="本组题目回看">
+        <thead>
+          <tr>
+            <th scope="col">题号</th>
+            <th scope="col">题型</th>
+            <th scope="col">题目</th>
+            <th scope="col">你的答案</th>
+            <th scope="col">正确答案</th>
+          </tr>
+        </thead>
+        <tbody data-quiz-result-review-list></tbody>
+      </table>
+    </div>
+
+    <p class="quiz-result__review-empty" data-quiz-result-review-empty hidden>
+      没有符合条件的题目。
+    </p>
+  </div>
+
+  <p class="quiz-result__perfect" data-quiz-result-perfect hidden>
+    全部答对，漂亮。
+  </p>
+
+  <div class="quiz-result__actions">
+    <button
+      type="button"
+      class="quiz-button quiz-button--primary"
+      data-quiz-restart
+    >
+      再来一组
+    </button>
+    <button
+      type="button"
+      class="quiz-button quiz-button--ghost"
+      data-quiz-retry-wrong
+      hidden
+    >
+      重练错题
+    </button>
+    <button type="button" class="quiz-button quiz-button--ghost" data-quiz-back>
+      返回题库
+    </button>
+  </div>
+</section>

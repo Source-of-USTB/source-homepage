@@ -24,6 +24,7 @@ export const siteConfig = {
     { title: 'About', href: '/about' },
     { title: 'Members', href: '/members' },
     { title: 'Blogs', href: '/blogs' },
+    { title: 'Quiz', href: '/quiz' },
   ],
 
   // Social links — leave empty to hide

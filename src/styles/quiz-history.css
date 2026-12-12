@@ -1,0 +1,251 @@
+/* =============================================================================
+ * Quiz practice history: the session table and its mobile cards.
+ * Loaded with QuizHistoryPanel.astro.
+ * ========================================================================== */
+
+/* --- Practice history ----------------------------------------------------- */
+
+.quiz-history {
+  padding-top: 0.25rem;
+}
+
+.quiz-history__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.quiz-history__head h2 {
+  margin: 0;
+  font-size: 1.35rem;
+  letter-spacing: -0.02em;
+}
+
+.quiz-history__summary {
+  color: var(--text-tertiary);
+  font-size: 0.8125rem;
+  text-align: right;
+}
+
+.quiz-history-table {
+  width: 100%;
+  min-width: 820px;
+  margin: 0;
+  border-collapse: collapse;
+  font-size: 0.8125rem;
+}
+
+.quiz-history-table th {
+  padding: 0.65rem 0.8rem;
+  background: var(--bg-tertiary);
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.quiz-history-table th:first-child,
+.quiz-history-table th:last-child {
+  border-radius: 0;
+}
+
+.quiz-history-table th:nth-child(1) {
+  width: 10.5rem;
+}
+
+.quiz-history-table th:nth-child(2) {
+  width: 5.5rem;
+}
+
+.quiz-history-table th:nth-child(3) {
+  width: 4.5rem;
+}
+
+.quiz-history-table th:nth-child(4) {
+  width: 7rem;
+}
+
+.quiz-history-table th:nth-child(6) {
+  width: 6.5rem;
+}
+
+.quiz-history-table td {
+  padding: 0.8rem;
+  border-top: 1px solid var(--border-color);
+  vertical-align: top;
+  line-height: 1.65;
+}
+
+.quiz-history-row:first-child td {
+  border-top: 0;
+}
+
+.quiz-history-table tbody tr:nth-child(even),
+.quiz-history-table tbody tr:nth-child(even) td:first-child {
+  background: color-mix(in srgb, var(--bg-tertiary) 42%, transparent);
+}
+
+.quiz-history-table tbody tr:hover {
+  background: color-mix(in srgb, var(--color-primary) 5%, transparent);
+}
+
+.quiz-history-table__time {
+  color: var(--text-secondary);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.quiz-history-mode {
+  display: inline-flex;
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--color-primary) 8%, transparent);
+  color: var(--color-primary);
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+
+.quiz-history-table__accuracy strong {
+  display: block;
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.quiz-history-table__accuracy span {
+  display: block;
+  color: var(--text-tertiary);
+  font-size: 0.75rem;
+}
+
+.quiz-history-table__mix {
+  color: var(--text-secondary);
+}
+
+.quiz-history-table__action {
+  white-space: nowrap;
+}
+
+.quiz-history-detail {
+  padding: 0.4rem 0.8rem;
+  font-size: 0.8125rem;
+}
+
+.quiz-history__empty {
+  margin: 0;
+  padding: 2.5rem 1rem;
+  border: 1px dashed var(--border-color);
+  border-radius: 14px;
+  color: var(--text-tertiary);
+  font-size: 0.875rem;
+  text-align: center;
+}
+
+.quiz-history__note {
+  margin: 0.75rem 0 0;
+  color: var(--text-tertiary);
+  font-size: 0.75rem;
+  line-height: 1.6;
+}
+
+@media (max-width: 760px) {
+  .quiz-history__table-wrap {
+    overflow: visible;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+  }
+
+  .quiz-history-table {
+    display: block;
+    min-width: 0;
+    border-collapse: separate;
+    font-size: 0.875rem;
+  }
+
+  .quiz-history-table thead {
+    display: none;
+  }
+
+  .quiz-history-table tbody {
+    display: grid;
+    gap: 0.7rem;
+  }
+
+  .quiz-history-table tr,
+  .quiz-history-table tbody tr:nth-child(even),
+  .quiz-history-table tbody tr:hover {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-areas:
+      "time mode"
+      "count accuracy"
+      "mix mix"
+      "action action";
+    gap: 0.45rem 0.6rem;
+    padding: 0.85rem 0.9rem;
+    border: 1px solid var(--border-color);
+    border-radius: 14px;
+    background: var(--bg-secondary);
+  }
+
+  .quiz-history-table td {
+    display: block;
+    min-width: 0;
+    padding: 0;
+    border-top: 0;
+    background: transparent;
+  }
+
+  .quiz-history-table td:nth-child(1) {
+    grid-area: time;
+    align-self: center;
+    color: var(--text-tertiary);
+    font-size: 0.75rem;
+  }
+
+  .quiz-history-table td:nth-child(2) {
+    grid-area: mode;
+    justify-self: end;
+  }
+
+  .quiz-history-table td:nth-child(3) {
+    grid-area: count;
+  }
+
+  .quiz-history-table td:nth-child(4) {
+    grid-area: accuracy;
+    justify-self: end;
+    text-align: right;
+  }
+
+  .quiz-history-table td:nth-child(5) {
+    grid-area: mix;
+  }
+
+  .quiz-history-table td:nth-child(6) {
+    grid-area: action;
+    margin-top: 0.2rem;
+  }
+
+  .quiz-history-table td:nth-child(3)::before,
+  .quiz-history-table td:nth-child(4)::before,
+  .quiz-history-table td:nth-child(5)::before {
+    content: attr(data-label);
+    display: block;
+    margin-bottom: 0.1rem;
+    color: var(--text-tertiary);
+    font-size: 0.6875rem;
+    font-weight: 600;
+  }
+
+  .quiz-history-table__accuracy strong {
+    font-size: 1rem;
+  }
+
+  .quiz-history-detail {
+    width: 100%;
+  }
+}
