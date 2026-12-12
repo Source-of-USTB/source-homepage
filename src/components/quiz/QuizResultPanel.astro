@@ -26,18 +26,49 @@ import '../../styles/quiz-result.css';
     </div>
   </div>
 
-  <div class="quiz-result__wrong" data-quiz-result-wrong hidden>
-    <div class="quiz-result__wrong-head">
-      <h3>错题速览</h3>
+  <div class="quiz-result__review" data-quiz-result-review hidden>
+    <div class="quiz-result__review-head">
+      <h3 data-quiz-result-review-title>题目回看</h3>
       <span
-        class="quiz-result__wrong-summary"
-        data-quiz-result-wrong-summary
+        class="quiz-result__review-summary"
+        data-quiz-result-review-summary
       ></span>
     </div>
 
+    <div
+      class="quiz-result__filters"
+      data-quiz-result-review-filters
+      role="group"
+      aria-label="筛选题目"
+    >
+      <button
+        type="button"
+        class="quiz-result__filter"
+        data-quiz-review-filter="all"
+        aria-pressed="true"
+      >
+        观看全部
+      </button>
+      <button
+        type="button"
+        class="quiz-result__filter"
+        data-quiz-review-filter="correct"
+        aria-pressed="false"
+      >
+        只看正确题目
+      </button>
+      <button
+        type="button"
+        class="quiz-result__filter"
+        data-quiz-review-filter="wrong"
+        aria-pressed="false"
+      >
+        只看错题
+      </button>
+    </div>
 
-    <div class="quiz-table-wrap">
-      <table class="quiz-wrong-table" aria-label="本组错题速览">
+    <div class="quiz-table-wrap" data-quiz-result-review-table>
+      <table class="quiz-review-table" aria-label="本组题目回看">
         <thead>
           <tr>
             <th scope="col">题号</th>
@@ -47,9 +78,13 @@ import '../../styles/quiz-result.css';
             <th scope="col">正确答案</th>
           </tr>
         </thead>
-        <tbody data-quiz-result-wrong-list></tbody>
+        <tbody data-quiz-result-review-list></tbody>
       </table>
     </div>
+
+    <p class="quiz-result__review-empty" data-quiz-result-review-empty hidden>
+      没有符合条件的题目。
+    </p>
   </div>
 
   <p class="quiz-result__perfect" data-quiz-result-perfect hidden>

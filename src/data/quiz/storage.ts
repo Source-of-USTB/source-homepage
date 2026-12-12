@@ -142,3 +142,14 @@ export function getSequentialCursor(bankId: string): number {
 export function setSequentialCursor(bankId: string, index: number): void {
   write(`${CURSOR_PREFIX}${bankId}`, Math.max(0, Math.floor(index)));
 }
+
+const AUTO_NEXT_KEY = 'quiz:auto-next';
+
+/** Whether a correct answer should advance automatically. */
+export function getAutoNext(): boolean {
+  return read<unknown>(AUTO_NEXT_KEY, false) === true;
+}
+
+export function setAutoNext(value: boolean): void {
+  write(AUTO_NEXT_KEY, value);
+}

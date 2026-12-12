@@ -27,6 +27,16 @@ const { bankId, bankTitle } = Astro.props;
       <span class="quiz-practice__mode" data-quiz-mode-label>{bankTitle}</span>
       <span class="quiz-practice__count" data-quiz-progress-text>准备中</span>
     </div>
+
+    <label
+      class="quiz-auto-next"
+      data-quiz-auto-next-wrap
+      title="答对后自动进入下一题"
+      hidden
+    >
+      <input type="checkbox" data-quiz-auto-next />
+      <span>答对自动翻页</span>
+    </label>
   </header>
 
   <p class="quiz-net" data-quiz-net hidden role="status"></p>

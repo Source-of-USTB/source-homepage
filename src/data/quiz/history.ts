@@ -5,7 +5,7 @@ import type { QuizQuestion, QuizQuestionType } from './types';
 
 export type HistoryFilter = 'all' | 'correct' | 'wrong' | 'accuracy';
 
-export interface QuizHistoryWrongItem {
+export interface QuizHistoryItemSnapshot {
   /** 0-based index in the session. */
   index: number;
   question: QuizQuestion;
@@ -22,7 +22,9 @@ export interface QuizHistoryRecord {
   durationMs: number;
   byType: Record<QuizQuestionType, number>;
   /** Full snapshots of wrong questions, so history detail works offline. */
-  wrong: QuizHistoryWrongItem[];
+  wrong: QuizHistoryItemSnapshot[];
+  /** Full snapshots of correct questions for the result review filters. */
+  correct: QuizHistoryItemSnapshot[];
 }
 
 export interface QuizHistoryStats {
@@ -89,6 +91,17 @@ async function decodeHistory(value: string): Promise<string> {
   return new Response(stream).text();
 }
 
+function filterSnapshots(value: unknown): QuizHistoryItemSnapshot[] {
+  if (!Array.isArray(value)) return [];
+  return value.filter(
+    (item) =>
+      item &&
+      typeof item.index === 'number' &&
+      Boolean(item.question) &&
+      Array.isArray(item.selected),
+  );
+}
+
 function isHistoryRecord(value: unknown): value is QuizHistoryRecord {
   if (!value || typeof value !== 'object') return false;
   const record = value as Partial<QuizHistoryRecord>;
@@ -120,13 +133,8 @@ function normalizeRecord(record: QuizHistoryRecord): QuizHistoryRecord {
         ? record.durationMs
         : 0,
     byType,
-    wrong: record.wrong.filter(
-      (item) =>
-        item &&
-        typeof item.index === 'number' &&
-        Boolean(item.question) &&
-        Array.isArray(item.selected),
-    ),
+    wrong: filterSnapshots(record.wrong),
+    correct: filterSnapshots(record.correct),
   };
 }
 

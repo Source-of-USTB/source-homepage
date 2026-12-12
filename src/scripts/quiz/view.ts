@@ -1,6 +1,5 @@
 import {
   QUIZ_TYPE_LABELS,
-  QUIZ_TYPE_ORDER,
   describeAnswer,
   describeSelection,
   formatAnswer,
@@ -33,17 +32,20 @@ export interface QuizActionState {
   index: number;
 }
 
-export interface QuizWrongItem extends QuizQuestionState {
+export interface QuizReviewItem extends QuizQuestionState {
   /** 0-based index in the session. */
   index: number;
 }
+
 
 export interface QuizResultState {
   correctCount: number;
   answeredCount: number;
   accuracy: number;
   duration: string;
-  wrong: QuizWrongItem[];
+  wrong: QuizReviewItem[];
+  /** Fresh session items; history only stores the wrong snapshots. */
+  items?: QuizReviewItem[];
 }
 
 export interface QuizResultContext {
@@ -57,6 +59,8 @@ export interface QuizViewOptions {
   signal: AbortSignal;
   /** Called when an option button is clicked. */
   onOption: (key: string) => void;
+  /** Persisted practice preference: advance after a correct answer. */
+  onAutoNextChange: (enabled: boolean) => void;
 }
 
 export interface QuizViewElements {
@@ -66,6 +70,8 @@ export interface QuizViewElements {
   errorText: HTMLElement;
   retryButton: HTMLButtonElement;
   exitButton: HTMLButtonElement;
+  autoNext: HTMLInputElement;
+  autoNextWrap: HTMLElement;
   questionPanel: HTMLElement;
   resultPanel: HTMLElement;
   modeLabel: HTMLElement;
@@ -87,9 +93,13 @@ export interface QuizViewElements {
   resultAccuracy: HTMLElement;
   resultTime: HTMLElement;
   resultEyebrow: HTMLElement;
-  resultWrong: HTMLElement;
-  resultWrongList: HTMLElement;
-  resultWrongSummary: HTMLElement;
+  resultReview: HTMLElement;
+  resultReviewTitle: HTMLElement;
+  resultReviewList: HTMLElement;
+  resultReviewSummary: HTMLElement;
+  resultReviewFilters: HTMLElement;
+  resultReviewTable: HTMLElement;
+  resultReviewEmpty: HTMLElement;
   resultPerfect: HTMLElement;
   retryWrongButton: HTMLButtonElement;
   resultTitle: HTMLElement;
@@ -117,6 +127,10 @@ export class QuizView {
 
   private readonly signal: AbortSignal;
   private readonly onOption: (key: string) => void;
+  private readonly onAutoNextChange: (enabled: boolean) => void;
+  private resultState: QuizResultState | null = null;
+  private resultContext: QuizResultContext | null = null;
+  private reviewFilter: 'all' | 'correct' | 'wrong' = 'wrong';
 
   constructor(root: HTMLElement, options: QuizViewOptions) {
     this.root = root;
@@ -124,6 +138,7 @@ export class QuizView {
     this.hint = document.querySelector<HTMLElement>('[data-quiz-hint]');
     this.signal = options.signal;
     this.onOption = options.onOption;
+    this.onAutoNextChange = options.onAutoNextChange;
 
     this.els = {
       loading: must(root, '[data-quiz-loading]'),
@@ -132,6 +147,8 @@ export class QuizView {
       errorText: must(root, '[data-quiz-error-text]'),
       retryButton: must(root, '[data-quiz-retry]'),
       exitButton: must(root, '[data-quiz-exit]'),
+      autoNext: must(root, '[data-quiz-auto-next]'),
+      autoNextWrap: must(root, '[data-quiz-auto-next-wrap]'),
       questionPanel: must(root, '[data-quiz-question]'),
       resultPanel: must(root, '[data-quiz-result]'),
       modeLabel: must(root, '[data-quiz-mode-label]'),
@@ -153,15 +170,54 @@ export class QuizView {
       resultAccuracy: must(root, '[data-quiz-result-accuracy]'),
       resultTime: must(root, '[data-quiz-result-time]'),
       resultEyebrow: must(root, '[data-quiz-result-eyebrow]'),
-      resultWrong: must(root, '[data-quiz-result-wrong]'),
-      resultWrongList: must(root, '[data-quiz-result-wrong-list]'),
-      resultWrongSummary: must(root, '[data-quiz-result-wrong-summary]'),
+      resultReview: must(root, '[data-quiz-result-review]'),
+      resultReviewTitle: must(root, '[data-quiz-result-review-title]'),
+      resultReviewList: must(root, '[data-quiz-result-review-list]'),
+      resultReviewSummary: must(root, '[data-quiz-result-review-summary]'),
+      resultReviewFilters: must(root, '[data-quiz-result-review-filters]'),
+      resultReviewTable: must(root, '[data-quiz-result-review-table]'),
+      resultReviewEmpty: must(root, '[data-quiz-result-review-empty]'),
       resultPerfect: must(root, '[data-quiz-result-perfect]'),
       retryWrongButton: must(root, '[data-quiz-retry-wrong]'),
       resultTitle: must(root, '[data-quiz-result-title]'),
       restartButton: must(root, '[data-quiz-restart]'),
       backButton: must(root, '[data-quiz-back]'),
     };
+
+    this.els.autoNext.addEventListener(
+      'change',
+      () => this.onAutoNextChange(this.els.autoNext.checked),
+      { signal: this.signal },
+    );
+
+    this.els.resultReviewFilters
+      .querySelectorAll<HTMLButtonElement>('[data-quiz-review-filter]')
+      .forEach((button) => {
+        button.addEventListener(
+          'click',
+          () => {
+            const value = button.dataset.quizReviewFilter;
+            if (
+              value !== 'all' &&
+              value !== 'correct' &&
+              value !== 'wrong'
+            ) {
+              return;
+            }
+            this.reviewFilter = value;
+            this.renderReview();
+          },
+          { signal: this.signal },
+        );
+      });
+  }
+
+  setAutoNext(enabled: boolean): void {
+    this.els.autoNext.checked = enabled;
+  }
+
+  setAutoNextVisible(visible: boolean): void {
+    this.els.autoNextWrap.hidden = !visible;
   }
 
   showPractice(bankTitle: string): void {
@@ -172,6 +228,7 @@ export class QuizView {
     this.els.questionPanel.hidden = true;
     this.els.resultPanel.hidden = true;
     this.els.feedback.hidden = true;
+    this.setAutoNextVisible(false);
     this.setProgressVisible(true);
     this.setModeLabel(bankTitle);
     this.setBarText('准备中');
@@ -188,6 +245,7 @@ export class QuizView {
     this.els.questionPanel.hidden = true;
     this.els.resultPanel.hidden = true;
     this.els.feedback.hidden = true;
+    this.setAutoNextVisible(false);
     this.setHint('');
     this.setModeLabel(bankTitle);
     this.setBarText('准备中');
@@ -380,6 +438,7 @@ export class QuizView {
     this.els.errorBox.hidden = true;
     this.els.resultPanel.hidden = false;
     this.els.feedback.hidden = true;
+    this.setAutoNextVisible(false);
     this.setProgress(100);
     this.setBarText(
       `答对 ${state.correctCount} / ${state.answeredCount}`,
@@ -396,31 +455,14 @@ export class QuizView {
 
     this.els.restartButton.hidden = Boolean(context.history);
     this.els.backButton.textContent = context.history ? '返回记录' : '返回题库';
-    this.els.resultWrong.hidden = state.wrong.length === 0;
     this.els.resultPerfect.hidden = state.wrong.length !== 0;
-    this.els.resultWrongList.replaceChildren();
-
-    const typeCounts = { single: 0, multiple: 0, judge: 0 };
-    for (const item of state.wrong) {
-      typeCounts[item.question.type] += 1;
-    }
-    const typeSummary = QUIZ_TYPE_ORDER.filter(
-      (type) => typeCounts[type] > 0,
-    )
-      .map((type) => `${QUIZ_TYPE_LABELS[type]} ${typeCounts[type]}`)
-      .join(' / ');
-
-    this.els.resultWrongSummary.textContent =
-      state.wrong.length > 0
-        ? `共 ${state.wrong.length} 题${typeSummary ? ` · ${typeSummary}` : ''}`
-        : '';
-
-    for (const item of state.wrong) {
-      this.els.resultWrongList.append(this.buildWrongRow(item));
-    }
-
     this.els.retryWrongButton.hidden =
       Boolean(context.history) || state.wrong.length === 0;
+
+    this.resultState = state;
+    this.resultContext = context;
+    this.reviewFilter = state.wrong.length > 0 ? 'wrong' : 'all';
+    this.renderReview();
     playEntrance(this.els.resultPanel, 'quiz-enter-up');
     this.focusResult();
   }
@@ -434,51 +476,96 @@ export class QuizView {
     });
   }
 
-  private buildWrongRow(item: QuizWrongItem): HTMLTableRowElement {
+  private renderReview(): void {
+    const state = this.resultState;
+    const context = this.resultContext;
+    if (!state || !context) return;
+
+    const all = state.items ?? state.wrong;
+
+    const rows = all.filter((item) =>
+      this.reviewFilter === 'all'
+        ? true
+        : this.reviewFilter === 'correct'
+          ? item.correct === true
+          : item.correct === false,
+    );
+    const hasAny = all.length > 0;
+
+    this.els.resultReview.hidden = !hasAny;
+    this.els.resultReviewFilters.hidden = !hasAny;
+    this.els.resultReviewTitle.textContent = '题目回看';
+    this.els.resultReviewSummary.textContent = hasAny
+      ? `共 ${rows.length} 题`
+      : '';
+    this.els.resultReviewTable.hidden = rows.length === 0;
+    this.els.resultReviewEmpty.hidden = rows.length > 0 || !hasAny;
+    this.els.resultReviewEmpty.textContent =
+      this.reviewFilter === 'correct'
+        ? '本组没有答对的题目。'
+        : this.reviewFilter === 'wrong'
+          ? '本组没有错题。'
+          : '本组没有题目。';
+
+    this.els.resultReviewList.replaceChildren(
+      ...rows.map((item) => this.buildReviewRow(item)),
+    );
+
+    this.els.resultReviewFilters
+      .querySelectorAll<HTMLButtonElement>('[data-quiz-review-filter]')
+      .forEach((button) => {
+        const selected =
+          button.dataset.quizReviewFilter === this.reviewFilter;
+        button.setAttribute('aria-pressed', String(selected));
+      });
+  }
+
+  private buildReviewRow(item: QuizReviewItem): HTMLTableRowElement {
+    const correct = item.correct === true;
     const row = document.createElement('tr');
-    row.className = 'quiz-wrong-row';
+    row.className = `quiz-review-row ${correct ? 'is-correct' : 'is-wrong'}`;
 
     const indexCell = document.createElement('td');
-    indexCell.className = 'quiz-wrong-table__index';
+    indexCell.className = 'quiz-review-table__index';
     const badge = document.createElement('span');
-    badge.className = 'quiz-wrong-badge';
-    badge.textContent = '错';
+    badge.className = `quiz-review-badge ${correct ? 'is-ok' : ''}`.trim();
+    badge.textContent = correct ? '对' : '错';
     const number = document.createElement('span');
-    number.className = 'quiz-wrong-table__number';
+    number.className = 'quiz-review-table__number';
     number.textContent = String(item.index + 1);
     indexCell.append(badge, number);
 
     const typeCell = document.createElement('td');
-    typeCell.className = 'quiz-wrong-table__type';
+    typeCell.className = 'quiz-review-table__type';
     typeCell.textContent = QUIZ_TYPE_LABELS[item.question.type];
 
     const promptCell = document.createElement('td');
-    promptCell.className = 'quiz-wrong-table__prompt';
+    promptCell.className = 'quiz-review-table__prompt';
     promptCell.textContent = item.question.question;
 
     const mineCell = document.createElement('td');
-    mineCell.className = 'quiz-wrong-table__cell quiz-wrong-table__mine';
+    mineCell.className = 'quiz-review-table__cell quiz-review-table__mine';
     mineCell.dataset.label = '你的答案';
     const mineKey = document.createElement('strong');
-    mineKey.className = 'quiz-wrong-table__keyline';
+    mineKey.className = 'quiz-review-table__keyline';
     mineKey.textContent = item.selected.length
       ? [...item.selected].sort().join('')
       : '未作答';
     const mineText = document.createElement('span');
-    mineText.className = 'quiz-wrong-table__detail';
+    mineText.className = 'quiz-review-table__detail';
     mineText.textContent = item.selected.length
       ? describeSelection(item.question, item.selected)
       : '';
     mineCell.append(mineKey, mineText);
 
     const answerCell = document.createElement('td');
-    answerCell.className = 'quiz-wrong-table__cell quiz-wrong-table__answer';
+    answerCell.className = 'quiz-review-table__cell quiz-review-table__answer';
     answerCell.dataset.label = '正确答案';
     const answerKey = document.createElement('strong');
-    answerKey.className = 'quiz-wrong-table__keyline';
+    answerKey.className = 'quiz-review-table__keyline';
     answerKey.textContent = formatAnswer(item.question);
     const answerText = document.createElement('span');
-    answerText.className = 'quiz-wrong-table__detail';
+    answerText.className = 'quiz-review-table__detail';
     answerText.textContent = describeAnswer(item.question);
     answerCell.append(answerKey, answerText);
 

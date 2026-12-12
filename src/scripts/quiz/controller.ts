@@ -6,10 +6,12 @@ import {
   prefetchSequentialNext,
 } from '../../data/quiz/planner';
 import {
+  getAutoNext,
   getSequentialCursor,
   readWrongBook,
   recordCorrectAnswer,
   recordWrongAnswer,
+  setAutoNext,
   setSequentialCursor,
 } from '../../data/quiz/storage';
 import {
@@ -70,6 +72,8 @@ export class QuizPractice {
   private historyMode: 'none' | 'list' | 'detail' = 'none';
   private historyFilter: HistoryFilter = 'all';
   private lastHistoryWrite: Promise<void> = Promise.resolve();
+  private autoNext = getAutoNext();
+  private autoNextTimer = 0;
 
   constructor(root: HTMLElement) {
     this.root = root;
@@ -79,7 +83,9 @@ export class QuizPractice {
     this.view = new QuizView(root, {
       signal: this.signal,
       onOption: (key) => this.toggleOption(key),
+      onAutoNextChange: (enabled) => this.handleAutoNextChange(enabled),
     });
+    this.view.setAutoNext(this.autoNext);
     this.historyView = new QuizHistoryView(root, {
       signal: this.signal,
       onDetail: (record) => this.openHistoryDetail(record),
@@ -101,6 +107,7 @@ export class QuizPractice {
     this.destroyed = true;
     this.startToken += 1;
     this.starting = false;
+    this.clearAutoNext();
     this.controller.abort();
     this.session = null;
   }
@@ -188,6 +195,40 @@ export class QuizPractice {
     });
   }
 
+  private handleAutoNextChange(enabled: boolean): void {
+    this.autoNext = enabled;
+    setAutoNext(enabled);
+    this.view.setAutoNext(enabled);
+    if (!enabled) this.clearAutoNext();
+  }
+
+  private clearAutoNext(): void {
+    if (!this.autoNextTimer) return;
+    window.clearTimeout(this.autoNextTimer);
+    this.autoNextTimer = 0;
+  }
+
+  private scheduleAutoNext(
+    session: Session,
+    item: QuizQuestionState,
+  ): void {
+    this.clearAutoNext();
+    if (!this.autoNext || item.correct !== true) return;
+
+    this.autoNextTimer = window.setTimeout(() => {
+      this.autoNextTimer = 0;
+      if (this.destroyed || this.session !== session) return;
+      if (
+        this.currentItem() !== item ||
+        !item.answered ||
+        item.correct !== true
+      ) {
+        return;
+      }
+      this.goNext();
+    }, 850);
+  }
+
   private async start(mode: QuizModeId): Promise<void> {
     if (this.starting) return;
 
@@ -196,11 +237,13 @@ export class QuizPractice {
     this.currentMode = mode;
     this.session = null;
     this.historyMode = 'none';
+    this.clearAutoNext();
     this.historyView.hide();
     this.view.setProgressVisible(true);
 
     this.view.setHint('');
     this.view.showPractice(this.bank.title);
+    this.view.setAutoNextVisible(true);
     this.view.showLoading(true);
 
     const slowTimer = window.setTimeout(() => {
@@ -376,11 +419,14 @@ export class QuizPractice {
       `答对 ${session.correctCount} / ${session.answeredCount}`,
     );
     this.view.scrollFeedbackIntoView();
+
+    if (item.correct) this.scheduleAutoNext(session, item);
   }
 
   private goPrev(): void {
     const session = this.session;
     if (!session || session.index === 0) return;
+    this.clearAutoNext();
     session.index -= 1;
     this.renderCurrent('prev');
   }
@@ -388,6 +434,7 @@ export class QuizPractice {
   private goNext(): void {
     const session = this.session;
     if (!session) return;
+    this.clearAutoNext();
 
     const item = session.items[session.index];
     if (!item?.answered) return;
@@ -404,6 +451,7 @@ export class QuizPractice {
   private finish(): void {
     const session = this.session;
     if (!session) return;
+    this.clearAutoNext();
 
     if (session.mode === 'sequential' && session.cursorStart !== null) {
       const nextCursor = normalizeCursor(
@@ -414,9 +462,8 @@ export class QuizPractice {
       prefetchSequentialNext(this.bank, nextCursor);
     }
 
-    const wrong = session.items
-      .map((item, index) => ({ ...item, index }))
-      .filter((item) => item.correct === false);
+    const items = session.items.map((item, index) => ({ ...item, index }));
+    const wrong = items.filter((item) => item.correct === false);
     const answered = session.answeredCount;
     const accuracy =
       answered > 0 ? Math.round((session.correctCount / answered) * 100) : 0;
@@ -445,6 +492,7 @@ export class QuizPractice {
         accuracy,
         duration: formatDuration(durationMs),
         wrong,
+        items,
       },
       {
         bankTitle: this.bank.title,
@@ -466,12 +514,14 @@ export class QuizPractice {
   private async openHistory(filter: HistoryFilter): Promise<void> {
     const token = ++this.startToken;
     this.starting = false;
+    this.clearAutoNext();
     this.session = null;
     this.currentMode = null;
     this.historyFilter = filter;
     this.historyMode = 'list';
 
     this.view.setHint('');
+    this.view.setAutoNextVisible(false);
     this.historyView.hide();
     this.view.showPractice(this.bank.title);
     this.view.setProgressVisible(false);
@@ -496,14 +546,23 @@ export class QuizPractice {
   }
 
   private openHistoryDetail(record: QuizHistoryRecord): void {
+    this.clearAutoNext();
     this.historyMode = 'detail';
     this.session = null;
     this.currentMode = null;
 
     this.historyView.hide();
     this.view.showPractice(this.bank.title);
+    this.view.setAutoNextVisible(false);
     this.view.setProgressVisible(false);
 
+    const correct = (record.correct ?? []).map((item) => ({
+      index: item.index,
+      question: item.question,
+      selected: item.selected,
+      answered: true,
+      correct: true,
+    }));
     const wrong = record.wrong.map((item) => ({
       index: item.index,
       question: item.question,
@@ -511,6 +570,7 @@ export class QuizPractice {
       answered: true,
       correct: false,
     }));
+    const items = [...correct, ...wrong].sort((a, b) => a.index - b.index);
 
     this.view.renderResult(
       {
@@ -522,6 +582,7 @@ export class QuizPractice {
             : 0,
         duration: formatDuration(record.durationMs),
         wrong,
+        items,
       },
       {
         bankTitle: this.bank.title,
@@ -543,6 +604,7 @@ export class QuizPractice {
   private returnToLanding(): void {
     this.startToken += 1;
     this.starting = false;
+    this.clearAutoNext();
     this.session = null;
     this.currentMode = null;
     this.historyMode = 'none';

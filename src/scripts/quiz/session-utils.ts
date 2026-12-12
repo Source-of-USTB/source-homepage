@@ -21,11 +21,12 @@ export function formatDuration(ms: number): string {
 
 export interface HistoryRecordSource {
   question: QuizQuestion;
+  selected: string[];
+  correct: boolean | null;
 }
 
 export interface HistoryWrongSource extends HistoryRecordSource {
   index: number;
-  selected: string[];
 }
 
 export interface BuildHistoryRecordInput {
@@ -46,6 +47,18 @@ export function buildHistoryRecord(
     byType[item.question.type] += 1;
   }
 
+  const correct = input.items.flatMap((item, index) =>
+    item.correct === true
+      ? [
+          {
+            index,
+            question: item.question,
+            selected: item.selected,
+          },
+        ]
+      : [],
+  );
+
   const finishedAt = Date.now();
   return {
     id: `${finishedAt}-${Math.random().toString(36).slice(2, 8)}`,
@@ -61,5 +74,6 @@ export function buildHistoryRecord(
       question,
       selected,
     })),
+    correct,
   };
 }

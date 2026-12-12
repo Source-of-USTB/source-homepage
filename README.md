@@ -28,7 +28,7 @@ npm run split:quiz -- <input.json> <out-dir>  # split a bank into chunks
 | `/photos/group` | 合照 / 团体照 archive |
 | `/photos/activity` | 活动照 archive |
 | `/photos/single` | 个人照 archive |
-| `/quiz` | 刷题巩固（顺序 / 随机 / 错题本，弱网缓存） |
+| `/quiz` | 刷题巩固（顺序 / 随机 / 错题本，自动翻页，题目回看，弱网缓存） |
 | `/gallery` | Redirects to `/` |
 
 The default colour mode is **light**. `Auto` (follow the system/device clock)
@@ -43,6 +43,11 @@ Local blog content is read from `src/content/blog` (currently empty); the
 browser; the search field filters titles, authors and post text across the whole
 feed. The current query and page are mirrored into `?q=&page=` for sharing and
 reloading.
+
+Quiz practice can auto-advance after a correct answer (remembered in local
+storage). Result pages review all / only-correct / only-wrong questions without
+re-running the session; history records now keep both correct and wrong
+snapshots so historical detail supports the same filters.
 
 The top navigation uses a scroll-driven liquid-glass split: at the top of the
 page it is a flat, unblurred rim; once scrolled it becomes the frosted capsule,
@@ -88,7 +93,7 @@ src/
       QuizProgress.astro    Personal progress cards (completed/correct/...)
       QuizPractice.astro    Practice session shell and states
       QuizQuestionPanel.astro  Question, options and feedback
-      QuizResultPanel.astro    Result summary and wrong-answer table
+      QuizResultPanel.astro    Result summary and filterable question review
       QuizHistoryPanel.astro   Practice-history table and empty state
   styles/
     global.css              Theme tokens, base styles, watermark, shell
@@ -102,7 +107,7 @@ src/
     blogs.css               Blogs search/pagination controls
     navigation.css          Site nav capsule, glass split, lens and mobile menu
     quiz-practice.css       Quiz shell/question UI
-    quiz-result.css         Quiz score and wrong-answer table
+    quiz-result.css         Quiz score and filterable review table
     quiz-history.css        Practice-history table and mobile cards
   scripts/
     blogs.ts                Blogs search, pagination and URL state

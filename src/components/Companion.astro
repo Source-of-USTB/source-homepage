@@ -7,8 +7,8 @@
  * artwork is replaced by the supplied SourceChara asset.
  *
  * The upstream demo uses `inertia: 0.001, decay: 1` (perpetual drift).
- * `decay: 0.99` adds a little damping so the character settles instead of
- * drifting forever.
+ * `inertia: 0.0015` is a slightly stronger spring; `decay: 0.995` keeps a
+ * little more oscillation than `0.99` while still settling.
  */
 ---
 
@@ -85,8 +85,8 @@
       instance = (window as any).Sakana.init({
         el: '.takina',
         character: 'takina',
-        inertia: 0.001,
-        decay: 0.99,
+        inertia: 0.002,
+        decay: 0.997,
       });
     };
 

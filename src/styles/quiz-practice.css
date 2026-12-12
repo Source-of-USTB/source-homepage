@@ -134,6 +134,65 @@ html.dark .quiz-practice {
   font-variant-numeric: tabular-nums;
 }
 
+.quiz-auto-next {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--text-secondary);
+  font-size: 0.8125rem;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+}
+
+.quiz-auto-next[hidden] {
+  display: none;
+}
+
+.quiz-auto-next input {
+  position: relative;
+  width: 34px;
+  height: 20px;
+  margin: 0;
+  border: 1px solid var(--border-color);
+  border-radius: 999px;
+  background: var(--bg-tertiary);
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+  transition:
+    background var(--transition-fast),
+    border-color var(--transition-fast);
+}
+
+.quiz-auto-next input::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--bg-primary);
+  box-shadow: var(--shadow-sm);
+  transition: transform var(--transition-fast), background var(--transition-fast);
+}
+
+.quiz-auto-next input:checked {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+}
+
+.quiz-auto-next input:checked::after {
+  background: var(--color-primary-contrast);
+  transform: translateX(16px);
+}
+
+.quiz-auto-next input:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
 .quiz-net {
   margin: 0 0 1rem;
   padding: 0.5rem 0.75rem;
@@ -484,6 +543,10 @@ html.dark .quiz-practice {
     justify-content: space-between;
   }
 
+  .quiz-auto-next {
+    margin-left: auto;
+  }
+
   .quiz-question__prompt {
     font-size: 1.2rem;
   }
@@ -543,7 +606,9 @@ html.dark .quiz-practice {
 
   .quiz-option,
   .quiz-button,
-  .quiz-practice__exit {
+  .quiz-practice__exit,
+  .quiz-auto-next input,
+  .quiz-auto-next input::after {
     transition: none;
   }
 }
