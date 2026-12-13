@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
 import '../styles/callout.css';
+import '../styles/navigation.css';
 import { siteConfig } from '../config';
 import { ClientRouter } from 'astro:transitions';
 import BackToTop from '../components/BackToTop.astro';
@@ -25,7 +26,7 @@ const {
   bodyClass
 } = Astro.props;
 
-const showCompanion = bodyClass !== 'gallery-mode' && bodyClass !== 'photo-archive-mode';
+const showCompanion = bodyClass !== 'gallery-mode' && bodyClass !== 'photo-archive-mode' && bodyClass !== 'quiz-mode';
 ---
 
 <!DOCTYPE html>

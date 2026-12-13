@@ -1,0 +1,97 @@
+---
+import { QUIZ_TYPE_LABELS, QUIZ_TYPE_ORDER } from '../../data/quiz';
+import type { QuizBank } from '../../data/quiz';
+
+interface Props {
+  bank: QuizBank;
+}
+
+const { bank } = Astro.props;
+
+const typeCards = QUIZ_TYPE_ORDER.map((type) => ({
+  label: QUIZ_TYPE_LABELS[type],
+  value: bank.manifest.byType[type],
+}));
+---
+
+<section class="quiz-stats" aria-labelledby="quiz-stats-title">
+  <h2 class="quiz-stats__head" id="quiz-stats-title">题库组成</h2>
+
+  <article class="quiz-stat quiz-stat--total">
+    <span class="quiz-stat__value">{bank.manifest.total}</span>
+    <span class="quiz-stat__label">总题数</span>
+  </article>
+
+  {typeCards.map((card) => (
+    <article class="quiz-stat">
+      <span class="quiz-stat__value">{card.value}</span>
+      <span class="quiz-stat__label">{card.label}</span>
+    </article>
+  ))}
+</section>
+
+<style>
+  .quiz-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.9rem;
+    margin: 0.5rem 0 3rem;
+  }
+
+  .quiz-stats__head {
+    grid-column: 1 / -1;
+    margin: 0;
+    font-size: 1.2rem;
+    letter-spacing: -0.01em;
+  }
+
+  .quiz-stat {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 1.2rem 1.25rem;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+  }
+
+  .quiz-stat--total {
+    background: var(--color-primary);
+    border-color: transparent;
+    color: var(--color-primary-contrast);
+  }
+
+  .quiz-stat__value {
+    font-size: 1.9rem;
+    font-weight: 700;
+    line-height: 1.15;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .quiz-stat__label {
+    color: var(--text-tertiary);
+    font-size: 0.8125rem;
+    font-weight: 500;
+  }
+
+  .quiz-stat--total .quiz-stat__label {
+    color: color-mix(in srgb, var(--color-primary-contrast) 78%, transparent);
+  }
+
+  @media (max-width: 760px) {
+    .quiz-stats {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      margin-bottom: 2.5rem;
+    }
+  }
+
+  @media (max-width: 420px) {
+    .quiz-stat {
+      padding: 1rem;
+    }
+
+    .quiz-stat__value {
+      font-size: 1.6rem;
+    }
+  }
+</style>

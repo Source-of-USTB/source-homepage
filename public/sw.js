@@ -1,7 +1,8 @@
 /* =============================================================================
- * 索思科技协会 — Service Worker（弱网络静态缓存优化）v1
+ * 索思科技协会 — Service Worker（弱网络静态缓存优化）v3
  *
  * 参考东方钟鼎铭例会的低网络优化：
+ *   · 预缓存核心页面及其 hashed JS/CSS
  *   · 静态资源二次访问直接命中本地缓存
  *   · 命中缓存时立即返回，并在后台静默刷新（stale-while-revalidate）
  *   · 页面导航网络优先；断网时回退到已缓存的页面或首页
@@ -9,18 +10,20 @@
  *   · 不缓存 /sw.js 自身，也不缓存跨域请求
  *
  * 更新规则：
- *   改动本文件逻辑时，把 CACHE 的 v1 升到 v2，activate 会清掉旧缓存。
+ *   改动本文件逻辑时，把 CACHE 的 v3 升到 v4，activate 会清掉旧缓存。
  *   Astro 的 /_astro/* 资源自带内容哈希，更新后自然换 URL。
  * ========================================================================== */
-const CACHE = 'source-homepage-static-v1';
+const CACHE = 'source-homepage-static-v3';
 
 // 核心页面和稳定资源：安装时预取，保证断网/弱网时至少能进入站点。
-// 路径与导航配置保持一致（/about、/members、/blogs），也兼容带尾斜杠的请求。
+// 路径与导航配置保持一致（/about、/members、/blogs、/quiz），也兼容带尾斜杠的请求。
+// 刷题分块由 Vite 输出到 /_astro/*.js，走下面的静态缓存策略；页面本身在此预取。
 const CORE_ASSETS = [
   '/',
   '/about',
   '/members',
   '/blogs',
+  '/quiz',
   '/logo.png',
   '/logo.svg',
   '/images/brand/SourceLogoString_v3.svg',
@@ -48,6 +51,33 @@ function isStaticPath(pathname) {
   return (
     STATIC_PREFIXES.some(prefix => pathname.startsWith(prefix)) ||
     STATIC_ROOT_FILES.has(pathname)
+  );
+}
+
+// Collect the page's hashed JS/CSS so a precached page also works offline on
+// the first visit, before the user has navigated around while controlled.
+function extractPageAssets(html) {
+  const assets = new Set();
+  const pattern = /(?:src|href)="(\/_astro\/[^"]+\.(?:js|css))"/g;
+  let match;
+  while ((match = pattern.exec(html)) !== null) {
+    assets.add(match[1]);
+  }
+  return [...assets];
+}
+
+async function cachePageAssets(cache, html) {
+  await Promise.all(
+    extractPageAssets(html).map(async asset => {
+      try {
+        const response = await fetch(asset, { cache: 'reload' });
+        if (isCacheableStatic(response, new URL(asset, self.location.origin).pathname)) {
+          await cache.put(asset, response);
+        }
+      } catch {
+        // A single asset failure must not block the SW install.
+      }
+    }),
   );
 }
 
@@ -171,7 +201,15 @@ self.addEventListener('install', event => {
           try {
             const response = await fetch(asset, { cache: 'reload' });
             const pathname = new URL(asset, self.location.origin).pathname;
-            if (isHtmlResponse(response) || isCacheableStatic(response, pathname)) {
+
+            if (isHtmlResponse(response)) {
+              const html = await response.clone().text();
+              await cache.put(asset, response);
+              await cachePageAssets(cache, html);
+              return;
+            }
+
+            if (isCacheableStatic(response, pathname)) {
               await cache.put(asset, response);
             }
           } catch {

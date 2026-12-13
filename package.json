@@ -25,6 +25,7 @@
   "scripts": {
     "dev": "astro dev",
     "sync:planet": "node scripts/sync-planet.mjs",
+    "split:quiz": "node scripts/split-quiz-bank.mjs",
     "build": "astro check && astro build",
     "preview": "astro preview",
     "astro": "astro",

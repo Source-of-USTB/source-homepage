@@ -1,0 +1,80 @@
+---
+interface Props {
+  kicker: string;
+  title: string;
+  badge: string;
+}
+
+const { kicker, title, badge } = Astro.props;
+---
+
+<header class="quiz-hero">
+  <p class="quiz-kicker">{kicker}</p>
+  <h1>{title}</h1>
+  <p class="quiz-badge">
+    <span class="quiz-badge__dot" aria-hidden="true"></span>
+    {badge}
+  </p>
+</header>
+
+<style>
+  .quiz-hero {
+    position: relative;
+    padding: 2.5rem 0 2rem;
+  }
+
+  .quiz-hero::before {
+    content: '';
+    position: absolute;
+    top: -2rem;
+    right: -2rem;
+    z-index: -1;
+    width: min(24rem, 60vw);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(
+      circle,
+      color-mix(in srgb, var(--color-primary) 14%, transparent),
+      transparent 68%
+    );
+    pointer-events: none;
+  }
+
+  .quiz-kicker {
+    margin: 0;
+    color: var(--color-primary);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+  }
+
+  .quiz-hero h1 {
+    margin: 0.4rem 0 0.9rem;
+    font-size: clamp(2.2rem, 6vw, 3.5rem);
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+  }
+
+
+  .quiz-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 1.4rem 0 0;
+    padding: 0.35rem 0.8rem;
+    border: 1px solid color-mix(in srgb, var(--color-primary) 28%, transparent);
+    border-radius: 9999px;
+    background: color-mix(in srgb, var(--color-primary) 9%, transparent);
+    color: var(--color-primary);
+    font-size: 0.8125rem;
+    font-weight: 600;
+  }
+
+  .quiz-badge__dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 20%, transparent);
+  }
+</style>

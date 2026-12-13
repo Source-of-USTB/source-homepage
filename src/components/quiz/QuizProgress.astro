@@ -1,0 +1,180 @@
+---
+// Values are hydrated from compressed localStorage by quiz-practice.ts.
+// The cards are buttons: each opens the practice-history table.
+---
+
+<section class="quiz-my-progress" aria-labelledby="quiz-progress-title">
+  <div class="quiz-my-progress__head">
+    <h2 id="quiz-progress-title">我的进度</h2>
+    <span class="quiz-my-progress__hint">按答题次数累计 · 点击卡片查看记录</span>
+  </div>
+
+  <div class="quiz-my-progress__cards">
+    <button
+      type="button"
+      class="quiz-my-progress-card quiz-my-progress-card--completed"
+      data-quiz-history-open="all"
+    >
+      <span class="quiz-my-progress-card__value" data-quiz-progress-completed>0</span>
+      <span class="quiz-my-progress-card__label">已完成题目</span>
+    </button>
+
+    <button
+      type="button"
+      class="quiz-my-progress-card quiz-my-progress-card--correct"
+      data-quiz-history-open="correct"
+    >
+      <span class="quiz-my-progress-card__value" data-quiz-progress-correct>0</span>
+      <span class="quiz-my-progress-card__label">正确题目</span>
+    </button>
+
+    <button
+      type="button"
+      class="quiz-my-progress-card quiz-my-progress-card--wrong"
+      data-quiz-history-open="wrong"
+    >
+      <span class="quiz-my-progress-card__value" data-quiz-progress-wrong>0</span>
+      <span class="quiz-my-progress-card__label">错误题目</span>
+    </button>
+
+    <button
+      type="button"
+      class="quiz-my-progress-card quiz-my-progress-card--accuracy"
+      data-quiz-history-open="accuracy"
+    >
+      <span class="quiz-my-progress-card__value" data-quiz-progress-accuracy>0%</span>
+      <span class="quiz-my-progress-card__label">正答率</span>
+    </button>
+  </div>
+</section>
+
+<style>
+  .quiz-my-progress {
+    --quiz-ok: #2f7d5a;
+    --quiz-bad: var(--palette-danger);
+    margin-bottom: 2.25rem;
+  }
+
+  :global(html.dark) .quiz-my-progress {
+    --quiz-ok: #7fd0a8;
+  }
+
+  .quiz-my-progress__head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1rem;
+  }
+
+  .quiz-my-progress__head h2 {
+    margin: 0;
+    font-size: 1.2rem;
+    letter-spacing: -0.01em;
+  }
+
+  .quiz-my-progress__hint {
+    color: var(--text-tertiary);
+    font-size: 0.8125rem;
+  }
+
+  .quiz-my-progress__cards {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.9rem;
+  }
+
+  .quiz-my-progress-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    width: 100%;
+    padding: 1.2rem 1.25rem;
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition:
+      border-color var(--transition-fast),
+      background var(--transition-fast),
+      transform var(--transition-fast),
+      box-shadow var(--transition-fast);
+  }
+
+  .quiz-my-progress-card:hover {
+    border-color: var(--color-primary);
+    background: color-mix(in srgb, var(--color-primary) 6%, var(--bg-secondary));
+    box-shadow: var(--shadow-sm);
+    transform: translateY(-2px);
+  }
+
+  .quiz-my-progress-card:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+
+  .quiz-my-progress-card:active {
+    transform: translateY(0);
+  }
+
+  .quiz-my-progress-card__value {
+    font-size: 1.9rem;
+    font-weight: 700;
+    line-height: 1.15;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .quiz-my-progress-card__label {
+    color: var(--text-tertiary);
+    font-size: 0.8125rem;
+    font-weight: 500;
+  }
+
+  .quiz-my-progress-card--completed .quiz-my-progress-card__value,
+  .quiz-my-progress-card--accuracy .quiz-my-progress-card__value {
+    color: var(--color-primary);
+  }
+
+  .quiz-my-progress-card--correct .quiz-my-progress-card__value {
+    color: var(--quiz-ok);
+  }
+
+  .quiz-my-progress-card--wrong .quiz-my-progress-card__value {
+    color: var(--quiz-bad);
+  }
+
+  @media (max-width: 760px) {
+    .quiz-my-progress__head {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.25rem;
+    }
+
+    .quiz-my-progress__cards {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 420px) {
+    .quiz-my-progress-card {
+      padding: 1rem;
+    }
+
+    .quiz-my-progress-card__value {
+      font-size: 1.6rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .quiz-my-progress-card {
+      transition: none;
+    }
+
+    .quiz-my-progress-card:hover {
+      transform: none;
+    }
+  }
+</style>

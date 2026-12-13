@@ -1,0 +1,70 @@
+---
+import QuizModeCard from './QuizModeCard.astro';
+import { QUIZ_SESSION_SIZE } from '../../data/quiz';
+import { quizModes } from '../../data/quiz/modes';
+import type { QuizMode } from '../../data/quiz/modes';
+
+interface Props {
+  heading?: string;
+  note?: string;
+  headingId?: string;
+  modes?: QuizMode[];
+}
+
+const {
+  heading = '练习模式',
+  note = `每组 ${QUIZ_SESSION_SIZE} 题`,
+  headingId = 'quiz-modes-heading',
+  modes = quizModes,
+} = Astro.props;
+---
+
+<section class="quiz-section" aria-labelledby={headingId}>
+  <div class="quiz-section__head">
+    <h2 id={headingId}>{heading}</h2>
+    <span class="quiz-section__note">{note}</span>
+  </div>
+
+  <div class="quiz-mode-cards">
+    {modes.map((mode) => (
+      <QuizModeCard mode={mode} />
+    ))}
+  </div>
+</section>
+
+<style>
+  .quiz-section {
+    margin-bottom: 2.5rem;
+  }
+
+  .quiz-section__head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1rem;
+  }
+
+  .quiz-section__head h2 {
+    margin: 0;
+    font-size: 1.2rem;
+    letter-spacing: -0.01em;
+  }
+
+  .quiz-section__note {
+    color: var(--text-tertiary);
+    font-size: 0.8125rem;
+  }
+
+  .quiz-mode-cards {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.9rem;
+  }
+
+  @media (max-width: 760px) {
+    .quiz-mode-cards {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

@@ -21,7 +21,9 @@
   z-index: 800;
   width: 300px;
   height: 480px;
-  overflow: hidden;
+  /* The character swings outside the 300×480 stage while dragging; clipping
+     here cuts its hair/arm off. Let it overflow and stay above page content. */
+  overflow: visible;
   pointer-events: none;
   user-select: none;
 }

@@ -7,12 +7,14 @@ import rawPosts from '../data/planet/posts.json';
 import rawMemberMap from '../data/planet/member-map.json';
 import type { PlanetMemberMap, PlanetPost } from '../type/planet';
 import sanitizeHtml from 'sanitize-html';
+import '../styles/blogs.css';
 
 const posts = rawPosts as PlanetPost[];
 const memberMap = rawMemberMap as PlanetMemberMap;
 
 const description = 'Latest posts from joined members.';
 const pageLead = 'Latest posts from joined members';
+const PAGE_SIZE = 10;
 
 const sanitizeOptions: sanitizeHtml.IOptions = {
   allowedTags: ['p', 'br', 'a', 'strong', 'b', 'em', 'i', 'del', 's', 'code'],
@@ -41,12 +43,40 @@ const items = posts.map(post => ({
   <main class="container planet-page">
     <header class="page-header">
       <h1>Blogs</h1>
-      <p class="page-description">{pageLead} · {items.length} posts</p>
+      <p class="page-description">{pageLead}</p>
     </header>
 
-    <div class="posts-list">
-      {items.map(post => (
-        <article class="post-card">
+    <section class="blog-index" data-blog-index data-page-size={PAGE_SIZE}>
+      <div class="blog-toolbar">
+        <div class="blog-search">
+          <input
+            type="search"
+            id="blog-search-input"
+            class="blog-search__input"
+            placeholder="搜索标题、作者或内容…"
+            aria-label="搜索文章"
+            autocomplete="off"
+            data-blog-search
+          />
+          <button
+            type="button"
+            class="blog-search__clear"
+            data-blog-clear
+            hidden
+            aria-label="清除搜索"
+          >
+            清除
+          </button>
+        </div>
+
+        <p class="blog-status" data-blog-status aria-live="polite">
+          共 {items.length} 篇
+        </p>
+      </div>
+
+      <div class="posts-list" data-blog-list>
+        {items.map((post, index) => (
+          <article class="post-card" data-blog-card hidden={index >= PAGE_SIZE}>
           <img
             class="post-card__avatar"
             src={`/planet/avatars/${post.avatar}`}
@@ -65,13 +95,49 @@ const items = posts.map(post => ({
             </div>
             <div class="post-card__description" set:html={post.description} />
           </div>
-        </article>
-      ))}
-    </div>
+          </article>
+        ))}
+      </div>
+
+      <p class="blog-empty" data-blog-empty hidden>
+        没有找到匹配的文章。
+      </p>
+
+      <nav
+        class="blog-pagination"
+        data-blog-pagination
+        aria-label="文章分页"
+        hidden
+      >
+        <button
+          type="button"
+          class="blog-page-btn blog-page-btn--nav"
+          data-blog-prev
+        >
+          上一页
+        </button>
+        <div class="blog-pages" data-blog-pages></div>
+        <button
+          type="button"
+          class="blog-page-btn blog-page-btn--nav"
+          data-blog-next
+        >
+          下一页
+        </button>
+      </nav>
+
+      <noscript>
+        <p class="blog-noscript">启用 JavaScript 后可使用搜索和分页。</p>
+      </noscript>
+    </section>
   </main>
 
   <Footer />
 </BaseLayout>
+
+<script>
+  import '../scripts/blogs';
+</script>
 
 <style>
   .planet-page {
