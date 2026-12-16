@@ -20,11 +20,11 @@ export const siteConfig = {
 
   // Navigation links — displayed in capsule nav bar
   nav: [
-    { title: 'Home', href: '/' },
-    { title: 'About', href: '/about' },
-    { title: 'Members', href: '/members' },
-    { title: 'Blogs', href: '/blogs' },
-    { title: 'Quiz', href: '/quiz' },
+    { title: '首页', href: '/' },
+    { title: '关于', href: '/about' },
+    { title: '成员', href: '/members' },
+    { title: '博客', href: '/blogs' },
+    { title: '刷题', href: '/quiz' },
   ],
 
   // Social links — leave empty to hide

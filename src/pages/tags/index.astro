@@ -9,12 +9,12 @@ const posts = await getCollection('blog');
 const tags = [...new Set(posts.flatMap(post => post.data.tags))];
 ---
 
-<BaseLayout title={'Tags - ' + siteConfig.title}>
+<BaseLayout title={'标签 - ' + siteConfig.title}>
   <Navigation />
 
   <main class="container" style="padding-top: 6rem;">
     <section class="tags-page">
-      <h1>Tags</h1>
+      <h1>标签</h1>
       <div class="tags-list">
         {tags.map(tag => (
           <a href={`/tags/${tag}`} class="tag-item">

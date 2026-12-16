@@ -28,7 +28,7 @@ const { tag, posts } = Astro.props;
   <main class="container" style="padding-top: 6rem;">
     <section class="tag-page">
       <h1>#{tag}</h1>
-      <p class="tag-count">{posts.length} post{posts.length !== 1 ? 's' : ''}</p>
+      <p class="tag-count">共 {posts.length} 篇文章</p>
 
       <div class="posts-list">
         {posts.map((post, i) => {
@@ -36,9 +36,9 @@ const { tag, posts } = Astro.props;
           return (
             <article class="post-item" style={`--fade-delay: ${i * 0.1}s`}>
               <div class="post-meta">
-                <time>{post.data.pubDate.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}</time>
+                <time>{post.data.pubDate.toLocaleDateString('zh-CN', { year: 'numeric', month: 'long', day: 'numeric' })}</time>
                 <span class="meta-sep">·</span>
-                <span class="reading-time">{readingTime} min read</span>
+                <span class="reading-time">阅读约 {readingTime} 分钟</span>
               </div>
               <h2><a href={`/${post.id}`}>{post.data.title}</a></h2>
               <p>{post.data.description}</p>

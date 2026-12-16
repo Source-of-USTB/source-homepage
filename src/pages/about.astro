@@ -58,11 +58,11 @@ const introductionSections = [
 ];
 ---
 
-<BaseLayout title={'About - ' + siteConfig.title}>
+<BaseLayout title={'关于 - ' + siteConfig.title}>
   <Navigation />
 
   <main class="container home">
-    <section class="hero">
+    <section class="hero frosted-glass">
       <h1>{siteConfig.title}</h1>
       <p class="hero-slogan">全心求索，同道而思</p>
       <p class="hero-intro">
@@ -95,8 +95,10 @@ const introductionSections = [
     <div class="about-content">
       {introductionSections.map(section => (
         <section class="about-section" aria-labelledby={`about-${section.title}`}>
-          <h2 class="section-heading" id={`about-${section.title}`}>{section.title}</h2>
-          <p class="about-copy">{section.content}</p>
+          <div class="about-text frosted-glass">
+            <h2 class="section-heading" id={`about-${section.title}`}>{section.title}</h2>
+            <p class="about-copy">{section.content}</p>
+          </div>
           <figure class="about-photo">
             <img
               src={section.image}
@@ -120,9 +122,20 @@ const introductionSections = [
     padding-top: 6rem;
   }
 
+  /* Release the opacity animation so the glass can sample the site watermark. */
+  :global(html.js body.page-ready) > .home {
+    animation-fill-mode: backwards;
+  }
+
   .hero {
-    padding: 2.5rem 0 1rem;
+    padding: 2.5rem clamp(1rem, 4vw, 2rem) 1.5rem;
     text-align: center;
+  }
+
+  .hero,
+  .about-text {
+    border: 1px solid var(--nav-border);
+    border-radius: 1rem;
   }
 
   .hero h1 {
@@ -186,12 +199,17 @@ const introductionSections = [
     margin-top: 3rem;
   }
 
+  .about-text {
+    padding: clamp(1rem, 4vw, 2rem);
+    margin-bottom: 1.5rem;
+  }
+
   .section-heading {
     display: flex;
     align-items: center;
     gap: 0.75rem;
     font-size: 1.25rem;
-    margin-bottom: 1.5rem;
+    margin-bottom: 1rem;
   }
 
   .section-heading::before {
@@ -203,8 +221,8 @@ const introductionSections = [
   }
 
   .about-copy {
-    margin: 0 0 1.5rem;
-    color: var(--text-secondary);
+    margin: 0;
+    color: var(--text-primary);
     font-size: 1.05rem;
     line-height: 1.95;
   }
@@ -232,6 +250,8 @@ const introductionSections = [
       margin-top: 2.5rem;
     }
 
+    .hero,
+    .about-text,
     .about-photo {
       border-radius: 12px;
     }

@@ -28,7 +28,7 @@
           <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
           <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
         </svg>
-        <span>Copy</span>
+        <span>复制</span>
       `;
 
       button.addEventListener('click', async () => {
@@ -38,11 +38,11 @@
         try {
           await navigator.clipboard.writeText(codeEl.textContent || '');
           button.classList.add('copied');
-          (button.querySelector('span') as HTMLSpanElement).textContent = 'Copied!';
+          (button.querySelector('span') as HTMLSpanElement).textContent = '已复制';
 
           setTimeout(() => {
             button.classList.remove('copied');
-            (button.querySelector('span') as HTMLSpanElement).textContent = 'Copy';
+            (button.querySelector('span') as HTMLSpanElement).textContent = '复制';
           }, 2000);
         } catch (err) {
           console.error('Failed to copy:', err);

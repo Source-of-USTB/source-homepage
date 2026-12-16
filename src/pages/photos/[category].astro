@@ -32,17 +32,16 @@ const count = category.images.length;
     <div class="photo-archive-top">
       <a href="/" class="photo-archive-back">
         <span aria-hidden="true">←</span>
-        Home
+        返回首页
       </a>
-      <span class="photo-archive-kicker">PHOTO ARCHIVE</span>
+      <span class="photo-archive-kicker">照片档案</span>
     </div>
 
     <header class="photo-archive-head">
       <p class="photo-archive-subtitle">{category.subtitle}</p>
       <h1><span aria-hidden="true">#</span>{category.label}</h1>
       <p class="photo-archive-meta">
-        <span>{category.en}</span>
-        <span>{String(count).padStart(2, '0')} PHOTOS</span>
+        共 {count} 张照片
       </p>
     </header>
 

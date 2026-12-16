@@ -41,7 +41,7 @@ const showCompanion = bodyClass !== 'gallery-mode' && bodyClass !== 'photo-archi
     <meta name="generator" content={Astro.generator} />
     <title>{title}</title>
     {siteConfig.features?.rss && (
-      <link rel="alternate" type="application/rss+xml" title={siteConfig.title + ' RSS'} href="/rss.xml" />
+      <link rel="alternate" type="application/rss+xml" title={siteConfig.title + ' RSS 订阅'} href="/rss.xml" />
     )}
     {bodyClass === 'gallery-mode' && (
       <link rel="preload" as="image" href="/images/brand/SourceLogoString_v3.svg" type="image/svg+xml" />

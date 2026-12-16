@@ -1,7 +1,7 @@
 /* =============================================================================
  * Site navigation: capsule, liquid-glass split, lens, controls and mobile menu.
  *
- * Global stylesheet: the classes are unique to Navigation.astro.
+ * Global stylesheet. The frost surface is also used on the About page.
  * ========================================================================== */
 
 .nav-topwash {
@@ -207,7 +207,7 @@ html.dark .nav-glass::after {
   backdrop-filter: url(#liquid-nav-refract);
 }
 
-.nav-frost {
+:is(.nav-frost, .frosted-glass) {
   background-color: var(--nav-bg);
   background-color: color-mix(in srgb, var(--nav-bg) 62%, transparent);
   background-image:
@@ -223,7 +223,7 @@ html.dark .nav-glass::after {
   backdrop-filter: blur(9px) saturate(1.3) brightness(1.01);
 }
 
-html.dark .nav-frost {
+html.dark :is(.nav-frost, .frosted-glass) {
   background-color: var(--nav-bg);
   background-color: color-mix(in srgb, var(--nav-bg) 70%, transparent);
   background-image:
@@ -580,7 +580,8 @@ html.nav-dragging * {
   }
 
   .nav-frost,
-  .nav-lens-frost {
+  .nav-lens-frost,
+  .frosted-glass {
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
     background-color: var(--bg-primary);

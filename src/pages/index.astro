@@ -16,24 +16,24 @@ const socialLinks = [
 ---
 
 <BaseLayout
-  title={'Home - ' + siteConfig.title}
+  title={'首页 - ' + siteConfig.title}
   description="索思科技协会的合照、活动照与个人影像记录。"
   bodyClass="gallery-mode"
 >
   <Navigation />
 
   <div class="gallery-page">
-    <h1 class="gallery-sr-title">Home</h1>
+    <h1 class="gallery-sr-title">首页</h1>
     <div class="gallery-topline" aria-hidden="true"></div>
 
     <header class="gallery-hero">
-      <aside class="gallery-sidebar" aria-label="Home 导航与控制">
+      <aside class="gallery-sidebar" aria-label="首页导航与控制">
         <div class="gallery-sidebar-top">
           <a class="gallery-brand" href="/" aria-label={`${siteConfig.title} 首页`}>
             <img src="/logo.png" alt="" width="32" height="32" />
             <span>{siteConfig.title}</span>
           </a>
-          <p class="gallery-kicker">PHOTO ARCHIVE</p>
+          <p class="gallery-kicker">照片档案</p>
           <p class="gallery-tagline">全心求索，同道而思</p>
         </div>
 
@@ -51,7 +51,7 @@ const socialLinks = [
 
         <div class="gallery-sidebar-bottom">
           <div class="gallery-control-row">
-            <span class="gallery-label">MODE</span>
+            <span class="gallery-label">模式</span>
             <div class="gallery-theme" role="group" aria-label="颜色模式">
               <button class="gallery-theme-option" type="button" data-gallery-theme="auto" title="跟随系统" aria-label="跟随系统">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
@@ -109,7 +109,7 @@ const socialLinks = [
       <figure class="gallery-hero-media">
         <img
           src={gallery.hero.src}
-          alt="索思科技协会主题视觉图"
+          alt="2026年秋季北京科技大学索思科技协会合影留念"
           width={gallery.hero.width}
           height={gallery.hero.height}
           fetchpriority="high"
@@ -130,13 +130,13 @@ const socialLinks = [
               <span class="gallery-hash" aria-hidden="true">#</span>{section.label}
             </h2>
             <div class="gallery-section-meta">
-              <span class="gallery-section-count">{section.en} / {String(section.images.length).padStart(2, '0')}</span>
+              <span class="gallery-section-count">共 {section.images.length} 张</span>
               <a
                 class="gallery-more"
                 href={`/photos/${section.id}`}
                 aria-label={`查看全部${section.label}`}
               >
-                More
+                更多
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <line x1="5" y1="12" x2="19" y2="12"></line>
                   <polyline points="12 5 19 12 12 19"></polyline>

@@ -9,8 +9,8 @@ const tocHeadings = headings.filter(h => h.depth >= 2 && h.depth <= 3);
 ---
 
 {tocHeadings.length > 0 && variant === 'desktop' && (
-  <nav class="toc toc-desktop" aria-label="Table of contents">
-    <p class="toc-title">On this page</p>
+  <nav class="toc toc-desktop" aria-label="文章目录">
+    <p class="toc-title">本页目录</p>
     <ul class="toc-list">
       {tocHeadings.map(h => (
         <li class={`toc-item toc-depth-${h.depth}`}>
@@ -25,13 +25,13 @@ const tocHeadings = headings.filter(h => h.depth >= 2 && h.depth <= 3);
 
 {tocHeadings.length > 0 && variant === 'mobile' && (
   <div class="toc-mobile" id="toc-mobile">
-    <button class="toc-toggle" id="toc-toggle" aria-label="Toggle table of contents">
+    <button class="toc-toggle" id="toc-toggle" aria-label="切换文章目录">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
         <line x1="3" y1="6" x2="21" y2="6"/>
         <line x1="3" y1="12" x2="15" y2="12"/>
         <line x1="3" y1="18" x2="9" y2="18"/>
       </svg>
-      <span class="toc-toggle-text">On this page</span>
+      <span class="toc-toggle-text">本页目录</span>
     </button>
     <div class="toc-panel" id="toc-panel">
       <ul class="toc-list">

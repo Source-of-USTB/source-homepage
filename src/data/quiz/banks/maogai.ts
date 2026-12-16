@@ -7,7 +7,7 @@ import type { QuizBank, QuizBankManifest } from '../types';
  */
 export const maogaiBank: QuizBank = {
   id: 'maogai',
-  title: 'SourceMaoGai',
+  title: '毛概题库',
   description: '学习通题库整理，覆盖单选、多选与判断题。',
   manifest: manifest as QuizBankManifest,
 };

@@ -9,35 +9,35 @@
 
 /* CSS Variables — Light Mode (default) */
 :root {
-  /* Palette accent — generated from 「河城荷取」 */
-  --color-primary: #41719d;
-  --color-primary-hover: #30628d;
-  --color-primary-light: #d7e5f0;
-  --color-primary-dark: #385b7b;
+  /* Palette accent — generated from 「抹茶」 */
+  --color-primary: #55763c;
+  --color-primary-hover: #46672e;
+  --color-primary-light: #dfe5d7;
+  --color-primary-dark: #475e35;
   --color-primary-contrast: #ffffff;
   --palette-danger: #c43d2e;
 
   /* Background */
-  --bg-primary: #eff8fd;
-  --bg-secondary: #f9feff;
-  --bg-tertiary: #e6f1f6;
+  --bg-primary: #f5f7f0;
+  --bg-secondary: #fcfef9;
+  --bg-tertiary: #eef0e8;
 
   /* Text */
-  --text-primary: #23262a;
-  --text-secondary: #666b70;
-  --text-tertiary: #8c9297;
+  --text-primary: #252624;
+  --text-secondary: #696b67;
+  --text-tertiary: #90928d;
 
   /* Home intro */
-  --home-intro-color: #23262a;
+  --home-intro-color: #252624;
 
   /* Info cards on the Blogs and Members pages */
-  --planet-info-bg: #deebf3;
-  --planet-info-bg-hover: #d1e1ed;
-  --planet-info-border: #bbd0e0;
+  --planet-info-bg: #e5eade;
+  --planet-info-bg-hover: #dae1d1;
+  --planet-info-border: #c5d0ba;
 
   /* Border */
-  --border-color: #ced6db;
-  --border-color-hover: #9ba1a6;
+  --border-color: #d4d6cf;
+  --border-color-hover: #a0a19c;
 
   /* Shadows */
   --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
@@ -45,9 +45,9 @@
   --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
 
   /* Capsule Nav */
-  --nav-bg: rgba(239, 248, 253, 0.82);
+  --nav-bg: rgba(245, 247, 240, 0.82);
   --nav-backdrop: blur(12px);
-  --nav-border: rgba(206, 214, 219, 0.85);
+  --nav-border: rgba(212, 214, 207, 0.85);
 
   /* Transitions */
   --transition-fast: 150ms ease;
@@ -55,40 +55,40 @@
   --transition-slow: 350ms ease;
 }
 
-/* Dark Mode — generated from 「河城荷取」, only via html.dark class */
+/* Dark Mode — generated from 「抹茶」, only via html.dark class */
 html.dark {
-  --bg-primary: #141f24;
-  --bg-secondary: #20292e;
-  --bg-tertiary: #27353b;
+  --bg-primary: #1c1e16;
+  --bg-secondary: #272922;
+  --bg-tertiary: #313429;
 
-  --color-primary: #6fafc5;
-  --color-primary-hover: #7fbfd6;
-  --color-primary-light: #21333b;
-  --color-primary-dark: #94c2d3;
+  --color-primary: #b1a768;
+  --color-primary-hover: #c2b777;
+  --color-primary-light: #313121;
+  --color-primary-dark: #c3bc8f;
   --color-primary-contrast: #111111;
   --palette-danger: #f76953;
 
-  --text-primary: #ebeef3;
-  --text-secondary: #91979c;
-  --text-tertiary: #6e757a;
+  --text-primary: #edeeeb;
+  --text-secondary: #959792;
+  --text-tertiary: #73756f;
 
   /* Home intro */
-  --home-intro-color: #ebeef3;
+  --home-intro-color: #edeeeb;
 
   /* Info cards on the Blogs and Members pages */
-  --planet-info-bg: #27353b;
-  --planet-info-bg-hover: #20292e;
-  --planet-info-border: #364045;
+  --planet-info-bg: #313429;
+  --planet-info-bg-hover: #272922;
+  --planet-info-border: #3d3f38;
 
-  --border-color: #364045;
-  --border-color-hover: #6c7479;
+  --border-color: #3d3f38;
+  --border-color-hover: #72746e;
 
   --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.3);
   --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.4), 0 2px 4px -2px rgb(0 0 0 / 0.3);
   --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.4), 0 4px 6px -4px rgb(0 0 0 / 0.3);
 
-  --nav-bg: rgba(20, 31, 36, 0.82);
-  --nav-border: rgba(54, 64, 69, 0.85);
+  --nav-bg: rgba(28, 30, 22, 0.82);
+  --nav-border: rgba(61, 63, 56, 0.85);
 }
 
 /* ===================================

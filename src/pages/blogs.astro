@@ -12,8 +12,8 @@ import '../styles/blogs.css';
 const posts = rawPosts as PlanetPost[];
 const memberMap = rawMemberMap as PlanetMemberMap;
 
-const description = 'Latest posts from joined members.';
-const pageLead = 'Latest posts from joined members';
+const description = '已加入成员的最新文章。';
+const pageLead = '已加入成员的最新文章';
 const PAGE_SIZE = 10;
 
 const sanitizeOptions: sanitizeHtml.IOptions = {
@@ -32,17 +32,17 @@ const sanitizeOptions: sanitizeHtml.IOptions = {
 
 const items = posts.map(post => ({
   ...post,
-  description: sanitizeHtml(post.description?.trim() || 'No description', sanitizeOptions),
+  description: sanitizeHtml(post.description?.trim() || '暂无简介', sanitizeOptions),
   avatar: memberMap[post.authorId]?.avatar ?? 'default.png',
 }));
 ---
 
-<BaseLayout title={'Blogs - ' + siteConfig.title} description={description}>
+<BaseLayout title={'博客 - ' + siteConfig.title} description={description}>
   <Navigation />
 
   <main class="container planet-page">
     <header class="page-header">
-      <h1>Blogs</h1>
+      <h1>博客</h1>
       <p class="page-description">{pageLead}</p>
     </header>
 
@@ -80,7 +80,7 @@ const items = posts.map(post => ({
           <img
             class="post-card__avatar"
             src={`/planet/avatars/${post.avatar}`}
-            alt={`${post.authorName}'s avatar`}
+            alt={`${post.authorName} 的头像`}
             width="56"
             height="56"
             loading="lazy"
@@ -90,7 +90,7 @@ const items = posts.map(post => ({
               <a href={post.link} target="_blank" rel="noopener noreferrer">{post.title}</a>
             </h2>
             <div class="post-card__meta">
-              <time datetime={post.publishedAt ?? ''}>{post.dateKey ?? 'unknown date'}</time>
+              <time datetime={post.publishedAt ?? ''}>{post.dateKey ?? '日期未知'}</time>
               <span>{post.authorName}</span>
             </div>
             <div class="post-card__description" set:html={post.description} />

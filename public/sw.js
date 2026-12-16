@@ -1,5 +1,5 @@
 /* =============================================================================
- * 索思科技协会 — Service Worker（弱网络静态缓存优化）v3
+ * 索思科技协会 — Service Worker（弱网络静态缓存优化）v5
  *
  * 参考东方钟鼎铭例会的低网络优化：
  *   · 预缓存核心页面及其 hashed JS/CSS
@@ -10,10 +10,10 @@
  *   · 不缓存 /sw.js 自身，也不缓存跨域请求
  *
  * 更新规则：
- *   改动本文件逻辑时，把 CACHE 的 v3 升到 v4，activate 会清掉旧缓存。
+ *   更新缓存策略或预缓存资源时递增 CACHE 版本，activate 会清掉旧缓存。
  *   Astro 的 /_astro/* 资源自带内容哈希，更新后自然换 URL。
  * ========================================================================== */
-const CACHE = 'source-homepage-static-v3';
+const CACHE = 'source-homepage-static-v5';
 
 // 核心页面和稳定资源：安装时预取，保证断网/弱网时至少能进入站点。
 // 路径与导航配置保持一致（/about、/members、/blogs、/quiz），也兼容带尾斜杠的请求。
@@ -27,7 +27,7 @@ const CORE_ASSETS = [
   '/logo.png',
   '/logo.svg',
   '/images/brand/SourceLogoString_v3.svg',
-  '/gallery/hero.webp',
+  '/gallery/hero-autumn-2026.webp',
 ];
 
 const STATIC_PREFIXES = [

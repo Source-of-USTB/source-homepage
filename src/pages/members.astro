@@ -7,18 +7,34 @@ import rawMemberMap from '../data/planet/member-map.json';
 import type { PlanetMemberMap } from '../type/planet';
 
 const memberMap = rawMemberMap as PlanetMemberMap;
-const members = Object.values(memberMap);
-const description = 'Joined members and their blog sites & RSS feeds.';
-const pageLead = 'Joined members and their blog sites & RSS feeds';
+const profileDescriptions: Record<string, string> = {
+  Siriuns: '正在重新连接……1/5',
+  wdlin: '正在思考……',
+  revlogi: '一个无知的求学者',
+  wamingmo: '此人很懒，什么都没留下',
+  episvr: '那个总被敏捷的狐狸越过的人',
+  'level0-jj': '输入一条消息……',
+  isHarryh: '没有权限',
+  YOOkoishi: 'YOO_koishi 的博客',
+  ybnybny: '暂无简介？',
+  sadpotato: '未完待续……',
+  radiqal: '正在监听文件变化……',
+};
+const members = Object.entries(memberMap).map(([id, member]) => ({
+  ...member,
+  description: profileDescriptions[id] ?? member.description,
+}));
+const description = '已加入的成员及其博客与 RSS 订阅。';
+const pageLead = '已加入的成员及其博客与 RSS 订阅';
 ---
 
-<BaseLayout title={'Members - ' + siteConfig.title} description={description}>
+<BaseLayout title={'成员 - ' + siteConfig.title} description={description}>
   <Navigation />
 
   <main class="container planet-page">
     <header class="page-header">
-      <h1>Members</h1>
-      <p class="page-description">{pageLead} · {members.length} members</p>
+      <h1>成员</h1>
+      <p class="page-description">{pageLead} · 共 {members.length} 名成员</p>
     </header>
 
     <div class="member-grid">
@@ -27,7 +43,7 @@ const pageLead = 'Joined members and their blog sites & RSS feeds';
           <img
             class="member-card__avatar"
             src={`/planet/avatars/${member.avatar}`}
-            alt={`${member.name}'s avatar`}
+            alt={`${member.name} 的头像`}
             width="56"
             height="56"
             loading="lazy"
@@ -36,7 +52,7 @@ const pageLead = 'Joined members and their blog sites & RSS feeds';
             <h2 class="member-card__name">{member.name}</h2>
             <p class="member-card__description">{member.description}</p>
             <div class="member-card__links">
-              <a href={member.site} target="_blank" rel="noopener noreferrer">Blog</a>
+              <a href={member.site} target="_blank" rel="noopener noreferrer">博客</a>
               <a href={member.feed} target="_blank" rel="noopener noreferrer">RSS</a>
             </div>
           </div>
