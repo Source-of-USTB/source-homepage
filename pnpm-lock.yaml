@@ -20,6 +20,9 @@ importers:
       astro:
         specifier: ^7.0.6
         version: 7.4.13(yaml@2.9.1)
+      matter-js:
+        specifier: 0.20.0
+        version: 0.20.0
       remark-github-blockquote-alert:
         specifier: ^2.1.0
         version: 2.1.1
@@ -38,6 +41,9 @@ importers:
         version: 6.0.3
 
 packages:
+
+  matter-js@0.20.0:
+    resolution: {integrity: sha512-iC9fYR7zVT3HppNnsFsp9XOoQdQN2tUyfaKg4CHLH8bN+j6GT4Gw7IH2rP0tflAebrHFw730RR3DkVSZRX8hwA==}
 
   '@astrojs/astro2tsx@0.1.4':
     resolution: {integrity: sha512-5dJqY4i1AlXxcsSFHkaegnrgdVs9J4U93y/YF0xmvmSOcNYVQnf4db3IhvqHZ5v8biLPlPlFmlYsqHj0c4/ZSA==}
@@ -2224,6 +2230,8 @@ packages:
     resolution: {integrity: sha512-bXE4cR/kVZhKZX/RjPEflHaKVhUVl85noU3v6b8apfQEc1x4A+zBxjZ4lN8LqGd6WZ3dl98pY4o717VFmoPp+A==}
 
 snapshots:
+
+  matter-js@0.20.0: {}
 
   '@astrojs/astro2tsx@0.1.4':
     dependencies:
