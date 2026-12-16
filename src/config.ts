@@ -6,14 +6,14 @@ export const siteConfig = {
   title: '索思科技协会',
 
   // Site description — used in meta tags and RSS feed
-  description: '索思科技协会成立于1991年，是北京科技大学历史最悠久、影响力深远的学术科技类社团之一。',
+  description: '索思科技协会成立于上世纪90年代，是北京科技大学最早成立的科技社团之一。',
 
   // Author name — used in footer and meta author tag
   author: 'SourceUSTB',
 
   // Site URL — set before deployment (e.g., https://example.com)
   // Used for RSS feed and SEO
-  site: 'https://github.com/Source-of-USTB',
+  site: 'https://source.ustb.top',
 
   // HTML lang attribute — affects SEO and accessibility
   lang: 'zh-CN',
@@ -30,6 +30,7 @@ export const siteConfig = {
   // Social links — leave empty to hide
   social: {
     github: 'https://github.com/Source-of-USTB',
+    wechat: 'https://mp.weixin.qq.com/s/JEQ_mOdutMnV17chkp6JZQ',
   },
 
   // Feature toggles

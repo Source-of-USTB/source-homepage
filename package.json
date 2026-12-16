@@ -14,10 +14,10 @@
     "capsule",
     "dark-mode"
   ],
-  "homepage": "https://capsule-x-brown.vercel.app",
+  "homepage": "https://source.ustb.top",
   "repository": {
     "type": "git",
-    "url": "https://github.com/wangjacks/capsule-x.git"
+    "url": "https://github.com/Source-of-USTB/source-homepage.git"
   },
   "engines": {
     "node": ">=22.12.0"

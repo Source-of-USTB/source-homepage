@@ -3,7 +3,6 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import Navigation from '../components/Navigation.astro';
 import Footer from '../components/Footer.astro';
 import { siteConfig } from '../config';
-import Departments from '../markdown/departments.md';
 
 const socialLinks = [
   {
@@ -12,14 +11,49 @@ const socialLinks = [
     icon: 'bilibili',
   },
   {
-    label: '微信公众号',
-    href: 'https://mp.weixin.qq.com/s/JEQ_mOdutMnV17chkp6JZQ',
+    label: '贝壳索思科技',
+    href: siteConfig.social.wechat,
     icon: 'wechat',
   },
   {
     label: 'QQ 群',
     href: 'https://qm.qq.com/q/bhJtg9qyCA',
     icon: 'qq',
+  },
+];
+
+const introductionSections = [
+  {
+    title: '社团起源',
+    content: '索思科技协会成立于上世纪 90 年代，是北京科技大学最早成立的科技社团之一。协会秉持着“全心求索，同道而思”的核心宗旨，历经三十余年积淀，现已发展为校内规模庞大、影响力突出的标杆科创集体。协会下设办公室、学术部、宣传部、技术部四大职能部门，搭建起功能型团支部与竞赛团队联盟，汇聚百余名跨年级、跨学院的科创爱好者，打通课堂理论与科技实践之间的壁垒。',
+    image: '/images/club/intro-1.jpg',
+    alt: '2026年秋季北京科技大学索思科技协会合影留念',
+    width: 1267,
+    height: 713,
+  },
+  {
+    title: '社团底蕴',
+    content: '协会底蕴厚重，综合实力得到多方认可。近年来斩获 2025 年首都高校“学生最喜爱的社团”、北科“87 级校友基金”优秀学生社团、第八届“计通之光”计通先锋，连续四年获评 iCAN 大赛“十佳创新社团”，同时拥有校“团内百优”优秀团支部、华为智能基座“披荆斩棘奖”等多项荣誉。社团成员取得 200 余项竞赛奖项，包含 50 余项国家级、100 余项省部级奖项，产出多篇学术论文与在审发明专利；学业上多名社员跻身年级前列，多人斩获国家奖学金，科创与学业双向共进。',
+    image: '/images/club/intro-2.jpg',
+    alt: '索思科技协会在第八届“计通之光”青年榜样表彰大会合影留念',
+    width: 1168,
+    height: 778,
+  },
+  {
+    title: '社团活动',
+    content: '社团打造了丰富多元的招牌科创实践活动，六次承办 iCAN 赛事，常态化开展 Linux 技术分享会、AI 工坊等硬核技术讲座；打造“超级焊将”焊接大赛、“计艺超群”知识竞赛、1024 程序员文化节等特色校园品牌活动。同时组建索思芯炬与索思物拓实践团，分别开展志愿服务与科技创新实践活动，社团成员累计志愿工时突破 6000 小时；每年度面向新生推出经验分享专栏，消除信息差，营造开放包容的校园科创文化。',
+    image: '/images/club/intro-3.jpg',
+    alt: '2026年北京科技大学索思物拓与芯炬实践团合影留念',
+    width: 1103,
+    height: 620,
+  },
+  {
+    title: '加入社团',
+    content: '欢迎关注公众号：贝壳索思科技。无论你是技术大佬、创意爱好者还是零基础探索者，索思科技协会都将为你提供一个成长的平台！在四大部门不仅可以锻炼办公统筹、新媒体设计、赛事组织等综合能力，也有机会接触华为、iCAN 等校企资源，跟随实验室学长参与实战项目，近距离接触高水平科创竞赛。社团搭建完整的新人培养梯队，常态化开展团建内建活动，在浓厚的科创氛围之外拥有家一般的集体归属感，让你结识志同道合的伙伴，在实践中锤炼本领，开启属于自己的科创成长之路！',
+    image: '/images/club/intro-4.jpg',
+    alt: '2026年北京科技大学索思科技协会技术部合影留念',
+    width: 1078,
+    height: 607,
   },
 ];
 ---
@@ -32,7 +66,7 @@ const socialLinks = [
       <h1>{siteConfig.title}</h1>
       <p class="hero-slogan">全心求索，同道而思</p>
       <p class="hero-intro">
-        索思科技协会成立于1991年，历经三十余载沉淀，已成长为北科历史最悠久、影响力最为深远的学术科技类社团之一。
+        索思科技协会成立于上世纪 90 年代，是北京科技大学最早成立的科技社团之一。
       </p>
 
       <div class="hero-social" aria-label="社交媒体">
@@ -58,50 +92,24 @@ const socialLinks = [
       </div>
     </section>
 
-    <section class="about" aria-labelledby="about-heading">
-      <h2 class="section-heading" id="about-heading">社团简介</h2>
-
-      <figure class="about-photo">
-        <img
-          src="/images/club/group-photo.jpg"
-          alt="2025年秋北京科技大学索思科技协会合影留念"
-          width="1080"
-          height="608"
-          loading="lazy"
-          decoding="async"
-        />
-      </figure>
-
-      <div class="about-copy">
-        <p>
-          协会下设办公室、学术部、宣传部、技术部四大职能部门，并搭建功能型团支部与竞赛团队联盟；汇聚百余名跨年级、跨学院的科创爱好者，致力于打通课堂理论与科技实践之间的壁垒。
-        </p>
-      </div>
-
-      <figure class="about-chart">
-        <img
-          src="/images/club/org-chart.png"
-          alt="索思科技协会组织架构：主席团下设办公室、宣传部、学术部、技术部，技术部下设技术宣传组、运维保障组、游戏开发组、硬件开发组、项目研发组和 B06 创新实验室"
-          width="1080"
-          height="310"
-          loading="lazy"
-          decoding="async"
-        />
-      </figure>
-
-      <div class="about-copy">
-        <p>
-          索思近年来先后获评2025年首都高校“学生最喜爱的社团”、北科“87级校友基金”优秀学生社团、第八届“计通之光”计通先锋，连续四年获评iCAN大赛“十佳创新社团”，并拥有校“团内百优”优秀团支部、华为智能基座“披荆斩棘奖”等荣誉。
-        </p>
-        <p>
-          成员累计获得200余项竞赛奖项，其中国家级50余项、省部级100余项，并产出多篇学术论文与在审发明专利；多名社员跻身年级前列，获得国家奖学金。
-        </p>
-      </div>
-    </section>
-
-    <section class="departments">
-      <Departments />
-    </section>
+    <div class="about-content">
+      {introductionSections.map(section => (
+        <section class="about-section" aria-labelledby={`about-${section.title}`}>
+          <h2 class="section-heading" id={`about-${section.title}`}>{section.title}</h2>
+          <p class="about-copy">{section.content}</p>
+          <figure class="about-photo">
+            <img
+              src={section.image}
+              alt={section.alt}
+              width={section.width}
+              height={section.height}
+              loading="lazy"
+              decoding="async"
+            />
+          </figure>
+        </section>
+      ))}
+    </div>
   </main>
 
   <Footer />
@@ -170,9 +178,12 @@ const socialLinks = [
     flex-shrink: 0;
   }
 
-  .about {
-    max-width: 100%;
+  .about-content {
     padding-top: 3.5rem;
+  }
+
+  .about-section + .about-section {
+    margin-top: 3rem;
   }
 
   .section-heading {
@@ -191,139 +202,38 @@ const socialLinks = [
     background: var(--color-primary);
   }
 
-  .about-photo,
-  .about-chart {
+  .about-copy {
     margin: 0 0 1.5rem;
+    color: var(--text-secondary);
+    font-size: 1.05rem;
+    line-height: 1.95;
+  }
+
+  .about-photo {
+    margin: 0;
     border: 1px solid var(--border-color);
     border-radius: 16px;
     overflow: hidden;
     background: #ffffff;
   }
 
-  .about-photo img,
-  .about-chart img {
+  .about-photo img {
     display: block;
     width: 100%;
     height: auto;
   }
 
-  .about-chart {
-    padding: 1.25rem;
-  }
-
-  .about-copy {
-    margin-bottom: 1.5rem;
-  }
-
-  .about-copy p {
-    color: var(--text-secondary);
-    font-size: 1.05rem;
-    line-height: 1.95;
-    margin: 0 0 1rem;
-  }
-
-  .about-copy p:last-child {
-    margin-bottom: 0;
-  }
-
-
-  .departments {
-    max-width: 100%;
-    margin: 3.5rem 0 0;
-  }
-
-  .departments :global(h1) {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    font-size: 1.25rem;
-    margin: 0 0 1.5rem;
-  }
-
-  .departments :global(h1)::before {
-    content: '';
-    width: 4px;
-    height: 1.15em;
-    border-radius: 9999px;
-    background: var(--color-primary);
-  }
-
-  .departments :global(.dept-photo) {
-    margin: 1rem 0 1.25rem;
-    border: 1px solid var(--border-color);
-    border-radius: 12px;
-    overflow: hidden;
-  }
-
-  .departments :global(.dept-photo img) {
-    display: block;
-    width: 100%;
-    height: auto;
-  }
-
-  .departments :global(h2) {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    margin: 2rem 0 0.5rem;
-    font-size: 1.15rem;
-    color: var(--text-primary);
-  }
-
-  .departments :global(h2)::before {
-    content: '';
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: var(--color-primary);
-  }
-
-  .departments :global(h3) {
-    margin: 1.5rem 0 0.35rem;
-    font-size: 1.05rem;
-    color: var(--text-primary);
-  }
-
-  .departments :global(p) {
-    margin: 0 0 0.75rem;
-    color: var(--text-secondary);
-    font-size: 1.05rem;
-    line-height: 1.9;
-  }
-
-  .departments :global(p:last-child) {
-    margin-bottom: 0;
-  }
-
   @media (max-width: 520px) {
-    .departments {
-      margin-top: 2.5rem;
-    }
-  }
-
-  @media (max-width: 640px) {
-    .about-chart {
-      overflow-x: auto;
-      overflow-y: hidden;
-    }
-
-    .about-chart img {
-      min-width: 680px;
-    }
-  }
-
-  @media (max-width: 520px) {
-    .about {
+    .about-content {
       padding-top: 2.5rem;
     }
 
-    .about-photo,
-    .about-chart {
-      border-radius: 12px;
+    .about-section + .about-section {
+      margin-top: 2.5rem;
     }
 
-    .about-chart {
-      padding: 0.75rem;
+    .about-photo {
+      border-radius: 12px;
     }
   }
 </style>
