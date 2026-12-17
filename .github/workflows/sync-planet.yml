@@ -36,17 +36,20 @@ jobs:
       - name: Commit data changes
         id: commit
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # The generated JSON directory is ignored in local checkouts.
+          git add --force -- src/data/planet/posts.json src/data/planet/member-map.json
+          git add --all -- public/planet/avatars/
 
-          if [ -z "$(git status --porcelain -- src/data/planet public/planet/avatars)" ]; then
+          if git diff --cached --quiet; then
             echo "No member blog data changes"
+            echo 'changed=false' >> "$GITHUB_OUTPUT"
             exit 0
           fi
 
-          git add src/data/planet public/planet/avatars
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "chore(data): sync member blog feeds"
-          git push
+          git push origin HEAD:refs/heads/main
           echo 'changed=true' >> "$GITHUB_OUTPUT"
 
   deploy:
