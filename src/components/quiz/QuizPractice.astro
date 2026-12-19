@@ -28,6 +28,8 @@ const { bankId, bankTitle } = Astro.props;
       <span class="quiz-practice__count" data-quiz-progress-text>准备中</span>
     </div>
 
+    <span class="quiz-countdown" data-quiz-countdown role="timer" aria-label="剩余时间" hidden></span>
+
     <label
       class="quiz-auto-next"
       data-quiz-auto-next-wrap

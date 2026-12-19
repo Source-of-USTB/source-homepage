@@ -6,6 +6,7 @@ import {
 } from '../../data/quiz/types';
 import type { QuizQuestion } from '../../data/quiz/types';
 import { playEntrance } from './motion';
+import { formatDuration } from './session-utils';
 
 export interface QuizQuestionState {
   question: QuizQuestion;
@@ -41,6 +42,8 @@ export interface QuizReviewItem extends QuizQuestionState {
 export interface QuizResultState {
   correctCount: number;
   answeredCount: number;
+  totalCount: number;
+  timedOut?: boolean;
   accuracy: number;
   duration: string;
   wrong: QuizReviewItem[];
@@ -72,6 +75,7 @@ export interface QuizViewElements {
   exitButton: HTMLButtonElement;
   autoNext: HTMLInputElement;
   autoNextWrap: HTMLElement;
+  countdown: HTMLElement;
   questionPanel: HTMLElement;
   resultPanel: HTMLElement;
   modeLabel: HTMLElement;
@@ -93,6 +97,7 @@ export interface QuizViewElements {
   resultCorrect: HTMLElement;
   resultAccuracy: HTMLElement;
   resultTime: HTMLElement;
+  resultCompletion: HTMLElement;
   resultEyebrow: HTMLElement;
   resultReview: HTMLElement;
   resultReviewTitle: HTMLElement;
@@ -150,6 +155,7 @@ export class QuizView {
       exitButton: must(root, '[data-quiz-exit]'),
       autoNext: must(root, '[data-quiz-auto-next]'),
       autoNextWrap: must(root, '[data-quiz-auto-next-wrap]'),
+      countdown: must(root, '[data-quiz-countdown]'),
       questionPanel: must(root, '[data-quiz-question]'),
       resultPanel: must(root, '[data-quiz-result]'),
       modeLabel: must(root, '[data-quiz-mode-label]'),
@@ -171,6 +177,7 @@ export class QuizView {
       resultCorrect: must(root, '[data-quiz-result-correct]'),
       resultAccuracy: must(root, '[data-quiz-result-accuracy]'),
       resultTime: must(root, '[data-quiz-result-time]'),
+      resultCompletion: must(root, '[data-quiz-result-completion]'),
       resultEyebrow: must(root, '[data-quiz-result-eyebrow]'),
       resultReview: must(root, '[data-quiz-result-review]'),
       resultReviewTitle: must(root, '[data-quiz-result-review-title]'),
@@ -220,6 +227,14 @@ export class QuizView {
 
   setAutoNextVisible(visible: boolean): void {
     this.els.autoNextWrap.hidden = !visible;
+  }
+
+  setCountdown(seconds: number | null): void {
+    const element = this.els.countdown;
+    element.hidden = seconds === null;
+    element.classList.toggle('is-urgent', seconds !== null && seconds <= 60);
+    const text = seconds === null ? '' : `剩余 ${formatDuration(seconds * 1000)}`;
+    if (element.textContent !== text) element.textContent = text;
   }
 
   showPractice(bankTitle: string): void {
@@ -450,23 +465,26 @@ export class QuizView {
     );
     this.setModeLabel(`${context.bankTitle} · ${context.modeTitle}`);
 
-    this.els.resultEyebrow.textContent = context.history
-      ? '历史记录'
-      : '本组完成';
+    this.els.resultEyebrow.textContent = state.timedOut
+      ? '时间到 · 自动结算'
+      : context.history ? '历史记录' : '本组完成';
     this.els.resultTitle.textContent = context.history ? '历史成绩' : '练习结果';
     this.els.resultCorrect.textContent = `${state.correctCount} / ${state.answeredCount}`;
     this.els.resultAccuracy.textContent = `${state.accuracy}%`;
     this.els.resultTime.textContent = state.duration;
+    const unanswered = Math.max(0, state.totalCount - state.answeredCount);
+    this.els.resultCompletion.hidden = unanswered === 0;
+    this.els.resultCompletion.textContent = `已作答 ${state.answeredCount} / ${state.totalCount} 题 · 未作答 ${unanswered} 题`;
 
     this.els.restartButton.hidden = Boolean(context.history);
     this.els.backButton.textContent = context.history ? '返回记录' : '返回题库';
-    this.els.resultPerfect.hidden = state.wrong.length !== 0;
+    this.els.resultPerfect.hidden = state.wrong.length !== 0 || unanswered > 0 || state.answeredCount === 0;
     this.els.retryWrongButton.hidden =
       Boolean(context.history) || state.wrong.length === 0;
 
     this.resultState = state;
     this.resultContext = context;
-    this.reviewFilter = state.wrong.length > 0 ? 'wrong' : 'all';
+    this.reviewFilter = state.wrong.length > 0 && unanswered === 0 ? 'wrong' : 'all';
     this.renderReview();
     playEntrance(this.els.resultPanel, 'quiz-enter-up');
     this.focusResult();
@@ -528,13 +546,13 @@ export class QuizView {
   private buildReviewRow(item: QuizReviewItem): HTMLTableRowElement {
     const correct = item.correct === true;
     const row = document.createElement('tr');
-    row.className = `quiz-review-row ${correct ? 'is-correct' : 'is-wrong'}`;
+    row.className = `quiz-review-row ${!item.answered ? 'is-unanswered' : correct ? 'is-correct' : 'is-wrong'}`;
 
     const indexCell = document.createElement('td');
     indexCell.className = 'quiz-review-table__index';
     const badge = document.createElement('span');
-    badge.className = `quiz-review-badge ${correct ? 'is-ok' : ''}`.trim();
-    badge.textContent = correct ? '对' : '错';
+    badge.className = `quiz-review-badge ${!item.answered ? 'is-unanswered' : correct ? 'is-ok' : ''}`.trim();
+    badge.textContent = !item.answered ? '未答' : correct ? '对' : '错';
     const number = document.createElement('span');
     number.className = 'quiz-review-table__number';
     number.textContent = String(item.index + 1);

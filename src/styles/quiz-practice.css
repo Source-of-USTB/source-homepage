@@ -134,6 +134,33 @@ html.dark .quiz-practice {
   font-variant-numeric: tabular-nums;
 }
 
+.quiz-countdown {
+  flex-shrink: 0;
+  padding: 0.35rem 0.65rem;
+  border: 1px solid var(--border-color);
+  border-radius: 999px;
+  background: var(--bg-secondary);
+  color: var(--color-primary);
+  font-weight: 600;
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.quiz-countdown.is-urgent {
+  color: var(--palette-danger);
+  border-color: var(--palette-danger);
+}
+
+.quiz-practice__bar:has(.quiz-countdown:not([hidden])) {
+  position: sticky;
+  z-index: 2;
+  top: 5.5rem;
+  padding: 0.65rem 0 1rem;
+  background: var(--bg-secondary);
+  border-radius: 0.75rem;
+}
+
 .quiz-auto-next {
   display: inline-flex;
   align-items: center;

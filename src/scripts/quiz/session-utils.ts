@@ -37,6 +37,7 @@ export interface BuildHistoryRecordInput {
   durationMs: number;
   items: HistoryRecordSource[];
   wrong: HistoryWrongSource[];
+  timedOut?: boolean;
 }
 
 export function buildHistoryRecord(
@@ -58,6 +59,9 @@ export function buildHistoryRecord(
         ]
       : [],
   );
+  const unanswered = input.items.flatMap((item, index) =>
+    item.correct === null ? [{ index, question: item.question, selected: [] }] : [],
+  );
 
   const finishedAt = Date.now();
   return {
@@ -75,5 +79,7 @@ export function buildHistoryRecord(
       selected,
     })),
     correct,
+    ...(unanswered.length > 0 ? { unanswered } : {}),
+    ...(input.timedOut ? { timedOut: true } : {}),
   };
 }

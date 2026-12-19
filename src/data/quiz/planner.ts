@@ -190,3 +190,22 @@ export async function loadRandomQuestions(
   );
   return shuffle(groups.flat());
 }
+
+/** Randomize within each requested type, keeping the type groups in order. */
+export async function loadCustomQuestions(
+  bank: QuizBank,
+  counts: Record<QuizQuestionType, number>,
+): Promise<QuizQuestion[]> {
+  const groups = await Promise.all(
+    QUIZ_TYPE_ORDER.map(async (type) => {
+      const count = counts[type];
+      if (!Number.isInteger(count) || count < 0 || count > bank.manifest.byType[type]) {
+        throw new Error('题型数量超出题库范围');
+      }
+      const questions = await pickQuestionsOfType(bank, type, count);
+      if (questions.length !== count) throw new Error('题库分块内容不完整');
+      return questions;
+    }),
+  );
+  return groups.flat();
+}

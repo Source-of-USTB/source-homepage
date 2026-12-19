@@ -6,6 +6,7 @@ import QuizHero from '../../components/quiz/QuizHero.astro';
 import QuizStats from '../../components/quiz/QuizStats.astro';
 import QuizProgress from '../../components/quiz/QuizProgress.astro';
 import QuizModeGrid from '../../components/quiz/QuizModeGrid.astro';
+import QuizCustomDialog from '../../components/quiz/QuizCustomDialog.astro';
 import QuizPractice from '../../components/quiz/QuizPractice.astro';
 import { siteConfig } from '../../config';
 import { quizBanks } from '../../data/quiz';
@@ -39,6 +40,7 @@ const lead = `共 ${bank.manifest.total} 题`;
 
         <QuizStats bank={bank} />
         <QuizModeGrid />
+        <QuizCustomDialog bank={bank} />
 
         <p class="quiz-hint" data-quiz-hint hidden role="status"></p>
 

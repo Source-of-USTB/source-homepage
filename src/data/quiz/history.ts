@@ -25,6 +25,9 @@ export interface QuizHistoryRecord {
   wrong: QuizHistoryItemSnapshot[];
   /** Full snapshots of correct questions for the result review filters. */
   correct: QuizHistoryItemSnapshot[];
+  /** Questions without a submitted answer when a timed session ends. */
+  unanswered?: QuizHistoryItemSnapshot[];
+  timedOut?: boolean;
 }
 
 export interface QuizHistoryStats {
@@ -135,6 +138,8 @@ function normalizeRecord(record: QuizHistoryRecord): QuizHistoryRecord {
     byType,
     wrong: filterSnapshots(record.wrong),
     correct: filterSnapshots(record.correct),
+    unanswered: filterSnapshots(record.unanswered),
+    timedOut: record.timedOut === true,
   };
 }
 

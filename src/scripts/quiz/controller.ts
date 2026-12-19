@@ -1,6 +1,7 @@
 import { defaultQuizBank, getQuizBank } from '../../data/quiz';
-import type { QuizModeId } from '../../data/quiz/modes';
+import type { QuizCustomSettings, QuizModeId } from '../../data/quiz/modes';
 import {
+  loadCustomQuestions,
   loadRandomQuestions,
   loadSequentialQuestions,
   prefetchSequentialNext,
@@ -45,6 +46,8 @@ interface Session {
   correctCount: number;
   answeredCount: number;
   startedAt: number;
+  deadline: number | null;
+  finished: boolean;
   /** Sequential cursor at the start of this session, for advancing it. */
   cursorStart: number | null;
 }
@@ -74,6 +77,8 @@ export class QuizPractice {
   private lastHistoryWrite: Promise<void> = Promise.resolve();
   private autoNext = getAutoNext();
   private autoNextTimer = 0;
+  private countdownTimer = 0;
+  private customSettings: QuizCustomSettings | null = null;
 
   constructor(root: HTMLElement) {
     this.root = root;
@@ -108,11 +113,13 @@ export class QuizPractice {
     this.startToken += 1;
     this.starting = false;
     this.clearAutoNext();
+    this.clearCountdown();
     this.controller.abort();
     this.session = null;
   }
 
   private bind(): void {
+    const customDialog = this.bindCustomDialog();
     this.view.landing
       .querySelectorAll<HTMLButtonElement>('[data-quiz-mode]')
       .forEach((button) => {
@@ -123,7 +130,11 @@ export class QuizPractice {
           'click',
           () => {
             this.lastFocusedMode = button;
-            void this.start(mode);
+            if (mode === 'custom') {
+              customDialog.showModal();
+            } else {
+              void this.start(mode);
+            }
           },
           { signal: this.signal },
         );
@@ -193,6 +204,54 @@ export class QuizPractice {
     document.addEventListener('keydown', (event) => this.onKeydown(event), {
       signal: this.signal,
     });
+    document.addEventListener('visibilitychange', () => this.updateCountdown(), {
+      signal: this.signal,
+    });
+  }
+
+  private bindCustomDialog(): HTMLDialogElement {
+    const dialog = this.view.landing.querySelector<HTMLDialogElement>('[data-quiz-custom-dialog]')!;
+    const form = dialog.querySelector<HTMLFormElement>('[data-quiz-custom-form]')!;
+    const total = dialog.querySelector<HTMLElement>('[data-custom-total]')!;
+    const error = dialog.querySelector<HTMLElement>('[data-custom-error]')!;
+
+    const readSettings = (): QuizCustomSettings => {
+      const values = new FormData(form);
+      return {
+        counts: {
+          single: Number(values.get('single')),
+          multiple: Number(values.get('multiple')),
+          judge: Number(values.get('judge')),
+        },
+        minutes: Number(values.get('minutes')),
+      };
+    };
+    const countQuestions = ({ counts }: QuizCustomSettings) =>
+      counts.single + counts.multiple + counts.judge;
+
+    form.addEventListener('input', () => {
+      total.textContent = String(countQuestions(readSettings()));
+      error.hidden = true;
+    }, { signal: this.signal });
+    dialog.querySelector('[data-custom-close]')!.addEventListener('click', () => dialog.close(), {
+      signal: this.signal,
+    });
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const settings = readSettings();
+      if (countQuestions(settings) === 0) {
+        error.textContent = '请至少选择一道题。';
+        error.hidden = false;
+        return;
+      }
+
+      this.customSettings = settings;
+      error.hidden = true;
+      dialog.close();
+      void this.start('custom');
+    }, { signal: this.signal });
+
+    return dialog;
   }
 
   private handleAutoNextChange(enabled: boolean): void {
@@ -206,6 +265,34 @@ export class QuizPractice {
     if (!this.autoNextTimer) return;
     window.clearTimeout(this.autoNextTimer);
     this.autoNextTimer = 0;
+  }
+
+  private clearCountdown(): void {
+    window.clearInterval(this.countdownTimer);
+    this.countdownTimer = 0;
+    this.view.setCountdown(null);
+  }
+
+  private updateCountdown(): void {
+    const session = this.session;
+    if (!session || session.finished || session.deadline === null) return;
+
+    const remaining = session.deadline - Date.now();
+    if (remaining <= 0) {
+      this.finish(true);
+      return;
+    }
+    this.view.setCountdown(Math.ceil(remaining / 1000));
+  }
+
+  private canContinue(): boolean {
+    const session = this.session;
+    if (!session || session.finished) return false;
+    if (session.deadline !== null && Date.now() >= session.deadline) {
+      this.finish(true);
+      return false;
+    }
+    return true;
   }
 
   private scheduleAutoNext(
@@ -238,6 +325,7 @@ export class QuizPractice {
     this.session = null;
     this.historyMode = 'none';
     this.clearAutoNext();
+    this.clearCountdown();
     this.historyView.hide();
     this.view.setProgressVisible(true);
 
@@ -265,6 +353,10 @@ export class QuizPractice {
       this.session = session;
       this.view.showLoading(false);
       this.renderCurrent();
+      if (session.deadline !== null) {
+        this.countdownTimer = window.setInterval(() => this.updateCountdown(), 250);
+        this.updateCountdown();
+      }
 
       if (mode === 'sequential' && session.cursorStart !== null) {
         prefetchSequentialNext(
@@ -287,6 +379,14 @@ export class QuizPractice {
   }
 
   private async createSession(mode: QuizModeId): Promise<Session | null> {
+    if (mode === 'custom') {
+      const settings = this.customSettings;
+      if (!settings) throw new Error('缺少自定义练习设置');
+      const questions = await loadCustomQuestions(this.bank, settings.counts);
+      if (questions.length === 0) throw new Error('至少需要一道题目');
+      return this.buildSession(mode, questions, null, settings.minutes);
+    }
+
     if (mode === 'wrong-book') {
       const entries = readWrongBook(this.bank.id);
       if (entries.length === 0) return null;
@@ -322,7 +422,9 @@ export class QuizPractice {
     mode: QuizModeId,
     questions: QuizQuestion[],
     cursorStart: number | null,
+    minutes = 0,
   ): Session {
+    const startedAt = Date.now();
     return {
       mode,
       items: questions.map((question) => ({
@@ -334,7 +436,9 @@ export class QuizPractice {
       index: 0,
       correctCount: 0,
       answeredCount: 0,
-      startedAt: Date.now(),
+      startedAt,
+      deadline: minutes > 0 ? startedAt + minutes * 60_000 : null,
+      finished: false,
       cursorStart,
     };
   }
@@ -378,6 +482,7 @@ export class QuizPractice {
   }
 
   private toggleOption(key: string): void {
+    if (!this.canContinue()) return;
     const item = this.currentItem();
     if (!item || item.answered) return;
 
@@ -395,6 +500,7 @@ export class QuizPractice {
   }
 
   private grade(): void {
+    if (!this.canContinue()) return;
     const item = this.currentItem();
     const session = this.session;
     if (!item || !session || item.answered || item.selected.length === 0) {
@@ -424,6 +530,7 @@ export class QuizPractice {
   }
 
   private goPrev(): void {
+    if (!this.canContinue()) return;
     const session = this.session;
     if (!session || session.index === 0) return;
     this.clearAutoNext();
@@ -432,6 +539,7 @@ export class QuizPractice {
   }
 
   private goNext(): void {
+    if (!this.canContinue()) return;
     const session = this.session;
     if (!session) return;
     this.clearAutoNext();
@@ -448,10 +556,12 @@ export class QuizPractice {
     this.finish();
   }
 
-  private finish(): void {
+  private finish(timedOut = false): void {
     const session = this.session;
-    if (!session) return;
+    if (!session || session.finished) return;
+    session.finished = true;
     this.clearAutoNext();
+    this.clearCountdown();
 
     if (session.mode === 'sequential' && session.cursorStart !== null) {
       const nextCursor = normalizeCursor(
@@ -462,21 +572,27 @@ export class QuizPractice {
       prefetchSequentialNext(this.bank, nextCursor);
     }
 
-    const items = session.items.map((item, index) => ({ ...item, index }));
+    const items = session.items.map((item, index) => ({
+      ...item,
+      selected: item.answered ? item.selected : [],
+      index,
+    }));
     const wrong = items.filter((item) => item.correct === false);
     const answered = session.answeredCount;
     const accuracy =
       answered > 0 ? Math.round((session.correctCount / answered) * 100) : 0;
 
-    const durationMs = Date.now() - session.startedAt;
+    const endedAt = timedOut && session.deadline !== null ? session.deadline : Date.now();
+    const durationMs = endedAt - session.startedAt;
     const record = buildHistoryRecord({
       bankId: this.bank.id,
       mode: session.mode,
       correctCount: session.correctCount,
       answeredCount: answered,
       durationMs,
-      items: session.items,
+      items,
       wrong,
+      timedOut,
     });
     this.lastHistoryWrite = appendHistory(this.bank.id, record).catch(
       (error) => {
@@ -491,6 +607,8 @@ export class QuizPractice {
         answeredCount: answered,
         accuracy,
         duration: formatDuration(durationMs),
+        timedOut,
+        totalCount: items.length,
         wrong,
         items,
       },
@@ -515,6 +633,7 @@ export class QuizPractice {
     const token = ++this.startToken;
     this.starting = false;
     this.clearAutoNext();
+    this.clearCountdown();
     this.session = null;
     this.currentMode = null;
     this.historyFilter = filter;
@@ -547,6 +666,7 @@ export class QuizPractice {
 
   private openHistoryDetail(record: QuizHistoryRecord): void {
     this.clearAutoNext();
+    this.clearCountdown();
     this.historyMode = 'detail';
     this.session = null;
     this.currentMode = null;
@@ -570,7 +690,12 @@ export class QuizPractice {
       answered: true,
       correct: false,
     }));
-    const items = [...correct, ...wrong].sort((a, b) => a.index - b.index);
+    const unanswered = (record.unanswered ?? []).map((item) => ({
+      ...item,
+      answered: false,
+      correct: null,
+    }));
+    const items = [...correct, ...wrong, ...unanswered].sort((a, b) => a.index - b.index);
 
     this.view.renderResult(
       {
@@ -581,6 +706,8 @@ export class QuizPractice {
             ? Math.round((record.correctCount / record.answeredCount) * 100)
             : 0,
         duration: formatDuration(record.durationMs),
+        timedOut: record.timedOut,
+        totalCount: record.answeredCount + unanswered.length,
         wrong,
         items,
       },
@@ -605,6 +732,7 @@ export class QuizPractice {
     this.startToken += 1;
     this.starting = false;
     this.clearAutoNext();
+    this.clearCountdown();
     this.session = null;
     this.currentMode = null;
     this.historyMode = 'none';

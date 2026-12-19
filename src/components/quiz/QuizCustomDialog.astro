@@ -1,0 +1,172 @@
+---
+import { QUIZ_TYPE_LABELS, QUIZ_TYPE_ORDER } from '../../data/quiz/types';
+import type { QuizBank } from '../../data/quiz/types';
+
+interface Props {
+  bank: QuizBank;
+}
+
+const { bank } = Astro.props;
+const defaults = { single: 10, multiple: 5, judge: 5 };
+const total = QUIZ_TYPE_ORDER.reduce((sum, type) => sum + Math.min(defaults[type], bank.manifest.byType[type]), 0);
+---
+
+<dialog class="quiz-custom-dialog" data-quiz-custom-dialog aria-labelledby="quiz-custom-title">
+  <form method="dialog" class="quiz-custom-form" data-quiz-custom-form>
+    <header class="quiz-custom-header">
+      <h2 id="quiz-custom-title">自定义练习</h2>
+      <button type="button" class="quiz-custom-close" data-custom-close aria-label="关闭">×</button>
+    </header>
+
+    <div class="quiz-custom-counts">
+      {QUIZ_TYPE_ORDER.map((type) => (
+        <label class="quiz-custom-field">
+          <span>{QUIZ_TYPE_LABELS[type]}<small>最多 {bank.manifest.byType[type]} 题</small></span>
+          <input
+            type="number"
+            name={type}
+            min="0"
+            max={bank.manifest.byType[type]}
+            step="1"
+            value={Math.min(defaults[type], bank.manifest.byType[type])}
+            required
+          />
+        </label>
+      ))}
+    </div>
+
+    <label class="quiz-custom-field quiz-custom-time">
+      <span>练习时限<small>0 表示不限时</small></span>
+      <span class="quiz-custom-minutes">
+        <input type="number" name="minutes" min="0" step="1" max="1440" value="0" required />
+        <span>分钟</span>
+      </span>
+    </label>
+
+    <p class="quiz-custom-note">按单选 → 多选 → 判断的顺序练习，同一题型内随机抽题。时间到自动结算，未提交题目计为未作答。</p>
+    <p class="quiz-custom-error" data-custom-error role="alert" hidden></p>
+
+    <div class="quiz-custom-actions">
+      <span>共 <strong data-custom-total>{total}</strong> 题</span>
+      <button type="submit" class="quiz-button quiz-button--primary">开始练习</button>
+    </div>
+  </form>
+</dialog>
+
+<style>
+  .quiz-custom-dialog {
+    margin: auto;
+    width: min(28rem, calc(100% - 2rem));
+    max-height: calc(100dvh - 2rem);
+    overflow-y: auto;
+    padding: clamp(1.15rem, 4vw, 1.75rem);
+    border: 1px solid var(--nav-border);
+    border-radius: 1.25rem;
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+    box-shadow: var(--shadow-lg);
+  }
+
+  .quiz-custom-dialog::backdrop {
+    background: rgb(0 0 0 / 0.26);
+    backdrop-filter: blur(5px);
+  }
+
+  :global(html.dark) .quiz-custom-dialog {
+    color-scheme: dark;
+  }
+
+  .quiz-custom-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1.15rem;
+  }
+
+  .quiz-custom-header h2 {
+    font-size: 1.3rem;
+    margin: 0;
+  }
+
+  .quiz-custom-close {
+    width: 2rem;
+    height: 2rem;
+    border: 1px solid var(--border-color);
+    border-radius: 50%;
+    background: var(--bg-tertiary);
+    color: var(--text-secondary);
+    font: inherit;
+    font-size: 1.25rem;
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  .quiz-custom-counts {
+    display: grid;
+    gap: 0.85rem;
+  }
+
+  .quiz-custom-field {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    color: var(--text-primary);
+    font-size: 0.95rem;
+  }
+
+  .quiz-custom-field small {
+    display: block;
+    color: var(--text-secondary);
+    font-size: 0.75rem;
+  }
+
+  .quiz-custom-field input {
+    width: 5.5rem;
+    padding: 0.45rem 0.65rem;
+    border: 1px solid var(--border-color);
+    border-radius: 0.65rem;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    font: inherit;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .quiz-custom-field input:focus-visible,
+  .quiz-custom-close:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+
+  .quiz-custom-time {
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border-color);
+  }
+
+  .quiz-custom-minutes {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+
+  .quiz-custom-note,
+  .quiz-custom-error {
+    margin: 1rem 0 0;
+    color: var(--text-secondary);
+    font-size: 0.8125rem;
+    line-height: 1.65;
+  }
+
+  .quiz-custom-error { color: var(--palette-danger); }
+
+  .quiz-custom-actions {
+    margin-top: 1.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .quiz-custom-actions strong { color: var(--color-primary); }
+</style>

@@ -94,13 +94,18 @@ export class QuizHistoryView {
     mode.className = 'quiz-history-table__mode';
     const modePill = document.createElement('span');
     modePill.className = 'quiz-history-mode';
-    modePill.textContent = historyModeTitle(record.mode);
+    modePill.textContent = record.timedOut
+      ? `${historyModeTitle(record.mode)} · 超时`
+      : historyModeTitle(record.mode);
     mode.append(modePill);
 
     const count = document.createElement('td');
     count.className = 'quiz-history-table__cell';
     count.dataset.label = '题数';
-    count.textContent = `${record.answeredCount} 题`;
+    const unanswered = record.unanswered?.length ?? 0;
+    count.textContent = unanswered > 0
+      ? `${record.answeredCount} / ${record.answeredCount + unanswered} 题`
+      : `${record.answeredCount} 题`;
 
     const accuracy = document.createElement('td');
     accuracy.className = 'quiz-history-table__cell quiz-history-table__accuracy';

@@ -13,7 +13,7 @@ interface Props {
 
 const {
   heading = '练习模式',
-  note = `每组 ${QUIZ_SESSION_SIZE} 题`,
+  note = `常规练习每组 ${QUIZ_SESSION_SIZE} 题`,
   headingId = 'quiz-modes-heading',
   modes = quizModes,
 } = Astro.props;
@@ -58,11 +58,17 @@ const {
 
   .quiz-mode-cards {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 0.9rem;
   }
 
   @media (max-width: 760px) {
+    .quiz-mode-cards {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 400px) {
     .quiz-mode-cards {
       grid-template-columns: 1fr;
     }

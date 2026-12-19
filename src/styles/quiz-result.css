@@ -52,6 +52,12 @@
   font-size: 0.8125rem;
 }
 
+.quiz-result__completion {
+  margin: -0.8rem 0 1.5rem;
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+}
+
 .quiz-result__review {
   margin-bottom: 2rem;
 }
@@ -202,6 +208,11 @@
 .quiz-review-badge.is-ok {
   background: var(--quiz-ok-bg);
   color: var(--quiz-ok);
+}
+
+.quiz-review-badge.is-unanswered {
+  background: var(--bg-tertiary);
+  color: var(--text-secondary);
 }
 
 .quiz-review-badge {
