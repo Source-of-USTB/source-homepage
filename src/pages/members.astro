@@ -3,15 +3,11 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import Navigation from '../components/Navigation.astro';
 import Footer from '../components/Footer.astro';
 import { siteConfig } from '../config';
-import rawMemberMap from '../data/planet/member-map.json';
-import type { PlanetMemberMap } from '../type/planet';
-
-const subscribers = Object.values(rawMemberMap as PlanetMemberMap);
 ---
 
 <BaseLayout
   title={'成员 - ' + siteConfig.title}
-  description="索思科技协会互动成员墙、成员博客和 RSS 订阅。"
+  description="索思科技协会互动成员墙。"
   bodyClass="members-mode"
 >
   <Navigation />
@@ -20,19 +16,6 @@ const subscribers = Object.values(rawMemberMap as PlanetMemberMap);
     <h1>成员</h1>
     <registration-wall></registration-wall>
     <noscript>启用 JavaScript 后即可使用互动成员墙。</noscript>
-
-    <details class="member-feeds">
-      <summary>成员博客与 RSS 订阅</summary>
-      <p><a href="/blogs">查看成员博客聚合</a></p>
-      <ul>
-        {subscribers.map(member => (
-          <li>
-            <a href={member.site}>{member.name}</a>
-            <a href={member.feed} aria-label={`订阅 ${member.name} 的 RSS`}>RSS</a>
-          </li>
-        ))}
-      </ul>
-    </details>
   </main>
 
   <Footer />
@@ -53,36 +36,5 @@ const subscribers = Object.values(rawMemberMap as PlanetMemberMap);
 
   :global(html.dark) registration-wall {
     color-scheme: dark;
-  }
-
-  .member-feeds {
-    margin-top: 1.5rem;
-    padding: 1rem;
-    border: 1px solid var(--border-color);
-    border-radius: 0.75rem;
-    background: var(--bg-secondary);
-  }
-
-  .member-feeds summary {
-    cursor: pointer;
-    font-weight: 600;
-  }
-
-  .member-feeds p {
-    margin: 0.75rem 0;
-  }
-
-  .member-feeds ul {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
-    gap: 0.5rem 1rem;
-    list-style: none;
-  }
-
-  .member-feeds li {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.25rem 0.75rem;
-    overflow-wrap: anywhere;
   }
 </style>

@@ -31,9 +31,7 @@ async function loadMembers(signal) {
   }
 }
 
-const repo = 'https://github.com/Source-of-USTB/2026-registration';
 const paths = {
-  arrow: '<path d="M7 17 17 7M7 7h10v10"/>',
   play: '<path d="m8 5 11 7-11 7Z"/>',
   pause: '<path d="M9 5v14M15 5v14"/>',
   shuffle: '<path d="m17 3 4 4-4 4M3 17l5-5M3 7h4l10 10h4M14 7h7M17 13l4 4-4 4"/>',
@@ -53,7 +51,6 @@ function mountRegistration(root, signal) {
         <div class="sidebar-section-title"><h2>社团成员</h2><span id="sidebar-member-count">—</span></div>
         <label class="sr-only" for="sidebar-search">查找社团成员</label><input id="sidebar-search" class="sidebar-search" placeholder="查找成员…" type="search" autocomplete="off"/>
         <div id="sidebar-members" class="sidebar-members"></div><p id="sidebar-empty" hidden>没有找到匹配成员</p>
-        <div class="sidebar-links"><a href="${repo}/blob/master/docs/gitHowTo.md">Git 打卡指南 ${icon('arrow')}</a><a href="${repo}">项目仓库 ${icon('arrow')}</a></div>
       </aside>
       <div class="workspace">
         <p class="roster-status" id="roster-status" role="status" hidden></p>
@@ -77,7 +74,6 @@ function mountRegistration(root, signal) {
           <section class="race-results" id="race-results" aria-labelledby="results-title" hidden><div class="results-heading"><h3 id="results-title">实时排名</h3><span id="race-summary">等待出发</span></div><ol class="leaderboard" id="leaderboard"></ol></section>
           <p class="sr-only" id="race-announcement" role="status" aria-live="polite"></p>
         </section>
-        <div class="contribution-note">每个头像，都来自一位成员的 Pull Request。<a href="${repo}/blob/master/docs/gitHowTo.md">添加我的头像 ${icon('arrow')}</a></div>
       </div>
     </div>
     <dialog id="member-dialog" class="member-dialog" aria-labelledby="m-name"><button class="button icon-button dialog-close" id="m-close" aria-label="关闭成员资料">${icon('close')}</button><div class="profile-avatar"><img id="m-avatar" alt=""/><span id="m-initial" hidden></span></div><h2 id="m-name"></h2><p id="m-bio"></p><div id="m-tags"></div><div id="m-social"></div></dialog>
