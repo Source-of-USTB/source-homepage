@@ -15,8 +15,8 @@
 | `history.ts` | 练习历史：gzip 压缩存储、统计汇总、筛选与题型成分 |
 | `modes.ts` | 三种练习模式的配置 |
 | `index.ts` | 题库注册表，导出 `defaultQuizBank` |
-| `banks/maogai/manifest.json` | 毛概题库清单，首屏只加载这一小段 |
-| `banks/maogai/chunks/001.json` … | 按原顺序切分的题目分块，默认每块 50 题（末块 30 题） |
+| `banks/<id>/manifest.json` | 题库清单，首屏只加载这一小段 |
+| `banks/<id>/chunks/001.json` … | 按原顺序切分的题目分块，默认每块 50 题 |
 
 ## 清单格式
 
@@ -93,17 +93,19 @@
    默认每块 50 题，脚本会校验题型、选项、答案和重复 id，并验证分块能无损还原
    原数组。
 3. 新建 `banks/<id>.ts`，导入 `manifest.json` 并导出 `QuizBank`。
-4. 在 `index.ts` 的 `quizBanks` 中注册；如果要作为 `/quiz` 默认题库，更新
-   `defaultQuizBank`。
+4. 在 `index.ts` 的 `quizBanks` 中注册；`/resources` 入口和 `/resources/<id>` 页面会自动生成。
 5. `loader.ts` 的 glob 会自动发现 `banks/*/chunks/*.json`，无需改加载器。
 
 ## 当前题库
 
-| 题型 | 数量 |
-| --- | ---: |
-| 单选题 | 331 |
-| 多选题 | 226 |
-| 判断题 | 223 |
-| **合计** | **780** |
+| 题型 | 毛概 | 习概 |
+| --- | ---: | ---: |
+| 单选题 | 331 | 501 |
+| 多选题 | 226 | 455 |
+| 判断题 | 223 | 264 |
+| **合计** | **780** | **1220** |
+
+习概题库使用 `习概刷题.zip` 中整理后的 `questions_data.js`，按原顺序导入题目、选项、答案及解析。
+历史地址 `/quiz` 重定向至 `/resources/maogai`。
 
 题库答案整理自学习通，如遇争议以教材和课堂讲授为准。

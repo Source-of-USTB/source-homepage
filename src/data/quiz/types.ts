@@ -25,6 +25,8 @@ export interface QuizQuestion {
    * Judge questions use A = 对, B = 错.
    */
   answer: string[];
+  /** Optional answer explanation supplied by the bank. */
+  explanation?: string;
 }
 
 /** One lazily loaded slice of a bank. */

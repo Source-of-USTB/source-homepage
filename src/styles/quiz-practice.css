@@ -1,7 +1,7 @@
 /* =============================================================================
  * Quiz practice session
  *
- * All classes are prefixed with `quiz-` and only loaded on /quiz. Dynamic
+ * All classes are prefixed with `quiz-` and loaded on quiz bank pages. Dynamic
  * option/result nodes are created by src/scripts/quiz-practice.ts, so their
  * styles live here rather than in Astro's scoped component styles.
  * ========================================================================== */
@@ -444,6 +444,14 @@ html.dark .quiz-practice {
   color: var(--text-secondary);
   font-size: 0.875rem;
   line-height: 1.7;
+}
+
+.quiz-feedback__explanation {
+  margin: 0.5rem 0 0;
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+  line-height: 1.7;
+  white-space: pre-line;
 }
 
 /* --- Actions -------------------------------------------------------------- */

@@ -24,7 +24,7 @@ export const siteConfig = {
     { title: '关于', href: '/about' },
     { title: '成员', href: '/members' },
     { title: '博客', href: '/blogs' },
-    { title: '刷题', href: '/quiz' },
+    { title: '资源', href: '/resources' },
   ],
 
   // Social links — leave empty to hide

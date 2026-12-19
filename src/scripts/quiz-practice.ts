@@ -2,7 +2,7 @@
  * Quiz practice bootstrap.
  *
  * Keeps a single controller instance across Astro ClientRouter navigations and
- * recreates it when the `/quiz` DOM is swapped in.
+ * recreates it when a quiz bank's DOM is swapped in.
  */
 import { QuizPractice } from './quiz/controller';
 

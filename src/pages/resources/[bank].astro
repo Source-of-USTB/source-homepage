@@ -1,0 +1,121 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Navigation from '../../components/Navigation.astro';
+import Footer from '../../components/Footer.astro';
+import QuizHero from '../../components/quiz/QuizHero.astro';
+import QuizStats from '../../components/quiz/QuizStats.astro';
+import QuizProgress from '../../components/quiz/QuizProgress.astro';
+import QuizModeGrid from '../../components/quiz/QuizModeGrid.astro';
+import QuizPractice from '../../components/quiz/QuizPractice.astro';
+import { siteConfig } from '../../config';
+import { quizBanks } from '../../data/quiz';
+
+export function getStaticPaths() {
+  return quizBanks.map((bank) => ({
+    params: { bank: bank.id },
+    props: { bank },
+  }));
+}
+
+const { bank } = Astro.props;
+const description = `${bank.title}刷题`;
+const lead = `共 ${bank.manifest.total} 题`;
+---
+
+<BaseLayout title={`${bank.title} - ${siteConfig.title}`} description={description} bodyClass="quiz-mode">
+  <Navigation />
+
+  <main class="container quiz-page">
+    <div class="quiz-surface frosted-glass">
+      <div class="quiz-landing" data-quiz-landing>
+        <a class="quiz-back" href="/resources">← 返回资源</a>
+        <QuizHero
+          kicker={bank.title.replace('题库', '复习小工具')}
+          title={bank.title}
+          badge={lead}
+        />
+
+        <QuizProgress />
+
+        <QuizStats bank={bank} />
+        <QuizModeGrid />
+
+        <p class="quiz-hint" data-quiz-hint hidden role="status"></p>
+
+        <p class="quiz-footnote">
+          如遇争议请以教材和课堂讲授为准。
+        </p>
+      </div>
+
+      <QuizPractice bankId={bank.id} bankTitle={bank.title} />
+    </div>
+  </main>
+
+  <Footer />
+</BaseLayout>
+
+<script>
+  import '../../scripts/quiz-practice';
+</script>
+
+<style>
+  .quiz-page {
+    padding-top: 6rem;
+    padding-bottom: 2rem;
+  }
+
+  /* Release the reveal animation so the glass samples the fixed watermark. */
+  :global(html.js body.page-ready) > .quiz-page {
+    animation-fill-mode: backwards;
+  }
+
+  .quiz-surface {
+    min-height: min(38rem, calc(100svh - 8rem));
+    padding: clamp(1rem, 3vw, 2rem);
+    border: 1px solid var(--nav-border);
+    border-radius: 1.25rem;
+    overflow: clip;
+  }
+
+  .quiz-back {
+    display: inline-flex;
+    align-items: center;
+    margin-top: 0.75rem;
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+  }
+
+  .quiz-back:hover {
+    color: var(--color-primary);
+  }
+
+  .quiz-hint {
+    margin: 0 0 1.5rem;
+    padding: 0.7rem 0.9rem;
+    border: 1px solid color-mix(in srgb, var(--color-primary) 25%, transparent);
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--color-primary) 8%, transparent);
+    color: var(--text-secondary);
+    font-size: 0.875rem;
+    line-height: 1.7;
+  }
+
+  .quiz-footnote {
+    margin: 0;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border-color);
+    color: var(--text-tertiary);
+    font-size: 0.8125rem;
+    line-height: 1.8;
+  }
+
+  @media (max-width: 760px) {
+    .quiz-page {
+      padding-top: 5.5rem;
+    }
+
+    .quiz-surface {
+      border-radius: 1rem;
+    }
+  }
+</style>

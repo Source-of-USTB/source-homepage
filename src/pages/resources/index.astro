@@ -1,0 +1,128 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Navigation from '../../components/Navigation.astro';
+import Footer from '../../components/Footer.astro';
+import { siteConfig } from '../../config';
+import { quizBanks } from '../../data/quiz';
+---
+
+<BaseLayout title={`资源 - ${siteConfig.title}`} description="协会学习资源与课程题库" bodyClass="quiz-mode">
+  <Navigation />
+
+  <main class="container resources-page">
+    <h1>资源</h1>
+    <div class="resource-folders">
+      {quizBanks.map((bank) => (
+        <a class="resource-folder frosted-glass" href={`/resources/${bank.id}`}>
+          <svg class="folder-icon" width="72" height="60" viewBox="0 0 72 60" fill="none" aria-hidden="true">
+            <path d="M5 12a6 6 0 0 1 6-6h16l8 8h26a6 6 0 0 1 6 6v29a6 6 0 0 1-6 6H11a6 6 0 0 1-6-6z" class="folder-back" />
+            <rect x="5" y="24" width="62" height="31" rx="6" class="folder-front" />
+          </svg>
+          <div class="folder-info">
+            <h2>{bank.title}</h2>
+            <p>共 {bank.manifest.total} 题</p>
+          </div>
+          <svg class="folder-arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 6l6 6-6 6" />
+          </svg>
+        </a>
+      ))}
+    </div>
+  </main>
+
+  <Footer />
+</BaseLayout>
+
+<style>
+  .resources-page {
+    padding-block: 8rem 4rem;
+    min-height: 80vh;
+  }
+
+  /* Allow the folder glass to sample the watermark after the page reveal. */
+  :global(html.js body.page-ready) > .resources-page {
+    animation-fill-mode: backwards;
+  }
+
+  .resources-page h1 {
+    margin: 0 0 2rem;
+    font-size: clamp(2rem, 4vw, 3rem);
+  }
+
+  .resource-folders {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(1rem, 3vw, 2rem);
+  }
+
+  .resource-folder {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    padding: clamp(1.25rem, 3vw, 2rem);
+    border: 1px solid var(--nav-border);
+    border-radius: 1rem;
+    color: var(--text-primary);
+    transition: border-color var(--transition-fast), transform var(--transition-fast);
+  }
+
+  .resource-folder:hover {
+    border-color: var(--color-primary);
+    transform: translateY(-2px);
+  }
+
+  .resource-folder:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 3px;
+  }
+
+  .folder-icon {
+    width: clamp(3.5rem, 6vw, 4.5rem);
+    height: auto;
+    flex-shrink: 0;
+    color: var(--color-primary);
+  }
+
+  .folder-back {
+    fill: color-mix(in srgb, var(--color-primary) 30%, var(--bg-secondary));
+    stroke: currentColor;
+  }
+
+  .folder-front {
+    fill: var(--color-primary-light);
+    stroke: currentColor;
+  }
+
+  .folder-info h2 {
+    font-size: clamp(1.1rem, 2.5vw, 1.4rem);
+    margin: 0 0 0.25rem;
+  }
+
+  .folder-info p {
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: 0.875rem;
+  }
+
+  .folder-arrow {
+    flex-shrink: 0;
+    margin-left: auto;
+    color: var(--color-primary);
+  }
+
+  @media (max-width: 600px) {
+    .resources-page {
+      padding-top: 6.5rem;
+    }
+
+    .resource-folders {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .resource-folder:hover {
+      transform: none;
+    }
+  }
+</style>

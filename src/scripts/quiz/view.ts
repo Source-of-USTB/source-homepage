@@ -86,6 +86,7 @@ export interface QuizViewElements {
   feedback: HTMLElement;
   feedbackText: HTMLElement;
   answerText: HTMLElement;
+  explanation: HTMLElement;
   prevButton: HTMLButtonElement;
   submitButton: HTMLButtonElement;
   nextButton: HTMLButtonElement;
@@ -163,6 +164,7 @@ export class QuizView {
       feedback: must(root, '[data-quiz-feedback]'),
       feedbackText: must(root, '[data-quiz-feedback-text]'),
       answerText: must(root, '[data-quiz-answer]'),
+      explanation: must(root, '[data-quiz-explanation]'),
       prevButton: must(root, '[data-quiz-prev]'),
       submitButton: must(root, '[data-quiz-submit]'),
       nextButton: must(root, '[data-quiz-next]'),
@@ -418,6 +420,9 @@ export class QuizView {
       ? '回答正确'
       : '回答错误';
     this.els.answerText.textContent = `正确答案：${describeAnswer(state.question)}`;
+    const explanation = state.question.explanation?.trim();
+    this.els.explanation.hidden = !explanation;
+    this.els.explanation.textContent = explanation ? `解析：${explanation}` : '';
   }
 
   updateActions(state: QuizActionState): void {
@@ -568,6 +573,17 @@ export class QuizView {
     answerText.className = 'quiz-review-table__detail';
     answerText.textContent = describeAnswer(item.question);
     answerCell.append(answerKey, answerText);
+
+    if (item.question.explanation?.trim()) {
+      const details = document.createElement('details');
+      details.className = 'quiz-review-table__explanation';
+      const summary = document.createElement('summary');
+      summary.textContent = '答案解析';
+      const explanation = document.createElement('p');
+      explanation.textContent = item.question.explanation;
+      details.append(summary, explanation);
+      answerCell.append(details);
+    }
 
     row.append(indexCell, typeCell, promptCell, mineCell, answerCell);
     return row;

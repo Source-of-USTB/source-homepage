@@ -1,0 +1,263 @@
+{
+  "id": "xigai",
+  "version": 1,
+  "chunkSize": 50,
+  "total": 1220,
+  "byType": {
+    "single": 501,
+    "multiple": 455,
+    "judge": 264
+  },
+  "chunks": [
+    {
+      "file": "chunks/001.json",
+      "start": 0,
+      "count": 50,
+      "byType": {
+        "single": 50,
+        "multiple": 0,
+        "judge": 0
+      }
+    },
+    {
+      "file": "chunks/002.json",
+      "start": 50,
+      "count": 50,
+      "byType": {
+        "single": 11,
+        "multiple": 39,
+        "judge": 0
+      }
+    },
+    {
+      "file": "chunks/003.json",
+      "start": 100,
+      "count": 50,
+      "byType": {
+        "single": 21,
+        "multiple": 11,
+        "judge": 18
+      }
+    },
+    {
+      "file": "chunks/004.json",
+      "start": 150,
+      "count": 50,
+      "byType": {
+        "single": 50,
+        "multiple": 0,
+        "judge": 0
+      }
+    },
+    {
+      "file": "chunks/005.json",
+      "start": 200,
+      "count": 50,
+      "byType": {
+        "single": 50,
+        "multiple": 0,
+        "judge": 0
+      }
+    },
+    {
+      "file": "chunks/006.json",
+      "start": 250,
+      "count": 50,
+      "byType": {
+        "single": 50,
+        "multiple": 0,
+        "judge": 0
+      }
+    },
+    {
+      "file": "chunks/007.json",
+      "start": 300,
+      "count": 50,
+      "byType": {
+        "single": 50,
+        "multiple": 0,
+        "judge": 0
+      }
+    },
+    {
+      "file": "chunks/008.json",
+      "start": 350,
+      "count": 50,
+      "byType": {
+        "single": 50,
+        "multiple": 0,
+        "judge": 0
+      }
+    },
+    {
+      "file": "chunks/009.json",
+      "start": 400,
+      "count": 50,
+      "byType": {
+        "single": 50,
+        "multiple": 0,
+        "judge": 0
+      }
+    },
+    {
+      "file": "chunks/010.json",
+      "start": 450,
+      "count": 50,
+      "byType": {
+        "single": 50,
+        "multiple": 0,
+        "judge": 0
+      }
+    },
+    {
+      "file": "chunks/011.json",
+      "start": 500,
+      "count": 50,
+      "byType": {
+        "single": 50,
+        "multiple": 0,
+        "judge": 0
+      }
+    },
+    {
+      "file": "chunks/012.json",
+      "start": 550,
+      "count": 50,
+      "byType": {
+        "single": 19,
+        "multiple": 31,
+        "judge": 0
+      }
+    },
+    {
+      "file": "chunks/013.json",
+      "start": 600,
+      "count": 50,
+      "byType": {
+        "single": 0,
+        "multiple": 50,
+        "judge": 0
+      }
+    },
+    {
+      "file": "chunks/014.json",
+      "start": 650,
+      "count": 50,
+      "byType": {
+        "single": 0,
+        "multiple": 50,
+        "judge": 0
+      }
+    },
+    {
+      "file": "chunks/015.json",
+      "start": 700,
+      "count": 50,
+      "byType": {
+        "single": 0,
+        "multiple": 50,
+        "judge": 0
+      }
+    },
+    {
+      "file": "chunks/016.json",
+      "start": 750,
+      "count": 50,
+      "byType": {
+        "single": 0,
+        "multiple": 50,
+        "judge": 0
+      }
+    },
+    {
+      "file": "chunks/017.json",
+      "start": 800,
+      "count": 50,
+      "byType": {
+        "single": 0,
+        "multiple": 50,
+        "judge": 0
+      }
+    },
+    {
+      "file": "chunks/018.json",
+      "start": 850,
+      "count": 50,
+      "byType": {
+        "single": 0,
+        "multiple": 50,
+        "judge": 0
+      }
+    },
+    {
+      "file": "chunks/019.json",
+      "start": 900,
+      "count": 50,
+      "byType": {
+        "single": 0,
+        "multiple": 50,
+        "judge": 0
+      }
+    },
+    {
+      "file": "chunks/020.json",
+      "start": 950,
+      "count": 50,
+      "byType": {
+        "single": 0,
+        "multiple": 24,
+        "judge": 26
+      }
+    },
+    {
+      "file": "chunks/021.json",
+      "start": 1000,
+      "count": 50,
+      "byType": {
+        "single": 0,
+        "multiple": 0,
+        "judge": 50
+      }
+    },
+    {
+      "file": "chunks/022.json",
+      "start": 1050,
+      "count": 50,
+      "byType": {
+        "single": 0,
+        "multiple": 0,
+        "judge": 50
+      }
+    },
+    {
+      "file": "chunks/023.json",
+      "start": 1100,
+      "count": 50,
+      "byType": {
+        "single": 0,
+        "multiple": 0,
+        "judge": 50
+      }
+    },
+    {
+      "file": "chunks/024.json",
+      "start": 1150,
+      "count": 50,
+      "byType": {
+        "single": 0,
+        "multiple": 0,
+        "judge": 50
+      }
+    },
+    {
+      "file": "chunks/025.json",
+      "start": 1200,
+      "count": 20,
+      "byType": {
+        "single": 0,
+        "multiple": 0,
+        "judge": 20
+      }
+    }
+  ]
+}

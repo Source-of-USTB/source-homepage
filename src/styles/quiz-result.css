@@ -248,6 +248,22 @@
   line-height: 1.65;
 }
 
+.quiz-review-table__explanation {
+  margin-top: 0.4rem;
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
+
+.quiz-review-table__explanation summary {
+  cursor: pointer;
+  color: var(--color-primary);
+}
+
+.quiz-review-table__explanation p {
+  margin: 0.35rem 0 0;
+  white-space: pre-line;
+}
+
 .quiz-review-table__mine .quiz-review-table__keyline {
   color: var(--quiz-bad);
 }

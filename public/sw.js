@@ -1,5 +1,5 @@
 /* =============================================================================
- * 索思科技协会 — Service Worker（弱网络静态缓存优化）v6
+ * 索思科技协会 — Service Worker（弱网络静态缓存优化）v7
  *
  * 参考东方钟鼎铭例会的低网络优化：
  *   · 预缓存核心页面及其 hashed JS/CSS
@@ -13,17 +13,19 @@
  *   更新缓存策略或预缓存资源时递增 CACHE 版本，activate 会清掉旧缓存。
  *   Astro 的 /_astro/* 资源自带内容哈希，更新后自然换 URL。
  * ========================================================================== */
-const CACHE = 'source-homepage-static-v6';
+const CACHE = 'source-homepage-static-v7';
 
 // 核心页面和稳定资源：安装时预取，保证断网/弱网时至少能进入站点。
-// 路径与导航配置保持一致（/about、/members、/blogs、/quiz），也兼容带尾斜杠的请求。
+// 路径与导航配置保持一致，包含资源页及各个题库，兼容带尾斜杠的请求。
 // 刷题分块由 Vite 输出到 /_astro/*.js，走下面的静态缓存策略；页面本身在此预取。
 const CORE_ASSETS = [
   '/',
   '/about',
   '/members',
   '/blogs',
-  '/quiz',
+  '/resources',
+  '/resources/maogai',
+  '/resources/xigai',
   '/logo.png',
   '/logo.svg',
   '/images/brand/SourceLogoString_v3.svg',

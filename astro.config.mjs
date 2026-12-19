@@ -33,6 +33,7 @@ export default defineConfig({
   integrations: [mdx()],
   redirects: {
     '/gallery': '/',
+    '/quiz': '/resources/maogai',
   },
   markdown: {
     remarkPlugins: [remarkAlert],

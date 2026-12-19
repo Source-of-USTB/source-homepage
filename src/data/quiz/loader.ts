@@ -2,7 +2,7 @@ import type { QuizQuestion } from './types';
 
 /**
  * Lazy chunk loaders. Vite turns each JSON file into its own async module, so
- * opening `/quiz` only downloads the manifest; a practice session downloads
+ * opening a bank page only downloads the manifest; a practice session downloads
  * the one to three chunks it actually needs.
  */
 const chunkModules = import.meta.glob<QuizQuestion[]>('./banks/*/chunks/*.json', {
