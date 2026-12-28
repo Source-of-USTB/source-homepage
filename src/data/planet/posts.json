@@ -1,5 +1,31 @@
 [
   {
+    "id": "92f63aed7e2a4a5d",
+    "title": "说声再见——2026 年终总结",
+    "link": "https://blog.episvr.top/2026/12/24/My2026/",
+    "description": "其实也不能说是总结，但这是一篇在年底发出来的很长很长的文章。",
+    "publishedAt": "2026-12-24T05:48:00.000Z",
+    "dateKey": "2026-12-24",
+    "monthKey": "2026-12",
+    "yearKey": "2026",
+    "authorId": "episvr",
+    "authorName": "episvr",
+    "sourceFeed": "https://blog.episvr.top/atom.xml"
+  },
+  {
+    "id": "acf7d3186493a990",
+    "title": "Programming Languages as Prompts?",
+    "link": "https://revlogi.github.io/posts/programming-lang-as-prompts/",
+    "description": "Can the choice of programming language steer an LLM towards different abstractions?",
+    "publishedAt": "2026-12-22T00:00:00.000Z",
+    "dateKey": "2026-12-22",
+    "monthKey": "2026-12",
+    "yearKey": "2026",
+    "authorId": "revlogi",
+    "authorName": "RevLogi",
+    "sourceFeed": "https://revlogi.github.io/rss.xml"
+  },
+  {
     "id": "0da74f0c40ebe01b",
     "title": "花如幻想一般、梦如繁星一般",
     "link": "https://blog.wdlin.com/posts/astr/",
